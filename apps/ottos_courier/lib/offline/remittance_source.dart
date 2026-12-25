@@ -33,6 +33,10 @@ abstract interface class RemittanceSource {
 
   Future<Remittance> get(String id);
 
+  /// The only remittances [get] can open, the ones on the phone; null when it
+  /// can open any (online).
+  Future<Set<String>?> storedIds();
+
   /// Remittances with an action not sent yet.
   Future<Set<String>> pendingIds();
 
@@ -111,6 +115,9 @@ class OnlineSource implements RemittanceSource {
 
   @override
   Future<Remittance> get(String id) => _remittances.get(id);
+
+  @override
+  Future<Set<String>?> storedIds() async => null;
 
   @override
   Future<Set<String>> pendingIds() async => const {};
@@ -238,6 +245,11 @@ class OfflineSource implements RemittanceSource {
     if (json == null) throw const ApiException(CoreTexts.notFound, statusCode: 404);
     return Remittance.fromJson(json);
   }
+
+  @override
+  Future<Set<String>?> storedIds() async => {
+    for (final json in [...await _sync.store.remittances(), ...await _sync.store.completed()]) json['id'] as String,
+  };
 
   @override
   Future<Set<String>> pendingIds() async => {for (final action in await _sync.store.pending()) ?action.remittanceId};

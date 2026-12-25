@@ -68,6 +68,7 @@ void main() {
     when(() => source.completedAreLatest).thenReturn(false);
     when(() => source.list()).thenAnswer((_) async => [Remittance.fromJson(_json('a'))]);
     when(() => source.pendingIds()).thenAnswer((_) async => {});
+    when(() => source.storedIds()).thenAnswer((_) async => null);
     when(() => source.changes).thenAnswer((_) => const Stream.empty());
     when(() => source.totals).thenReturn(_business);
     when(() => cash.myStatement()).thenAnswer((_) async => _statement);

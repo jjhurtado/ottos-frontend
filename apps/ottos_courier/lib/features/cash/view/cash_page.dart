@@ -88,7 +88,13 @@ class CashPage extends StatelessWidget {
                         padding: EdgeInsets.all(24),
                         child: EmptyView(message: CourierTexts.noMovements),
                       ),
-                    for (final movement in statement.movements) MovementTile(movement: movement),
+                    OpenableRemittances(
+                      builder: (context, ids) => Column(
+                        children: [
+                          for (final movement in statement.movements) MovementTile(movement: movement, openable: ids),
+                        ],
+                      ),
+                    ),
                   ],
                 ],
               ),

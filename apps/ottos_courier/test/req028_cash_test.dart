@@ -89,6 +89,10 @@ void main() {
     );
   });
 
+  /// The remittances on the phone; null for sales, who open any online.
+  Set<String>? stored;
+  setUp(() => stored = null);
+
   /// [location] of the app's own router, signed in with [permissions].
   Future<void> pump(
     WidgetTester tester,
@@ -126,6 +130,7 @@ void main() {
     when(() => source.canSearch).thenReturn(false);
     when(() => source.changes).thenAnswer((_) => const Stream.empty());
     when(source.pendingIds).thenAnswer((_) async => const {});
+    when(source.storedIds).thenAnswer((_) async => stored);
     when(() => source.get(any())).thenThrow(const ApiException(CoreTexts.networkError));
     router = buildRouter(authBloc)..go(location);
     addTearDown(router.dispose);
@@ -373,6 +378,30 @@ void main() {
       await tester.tap(find.text('Rosa Prueba'));
       await tester.pumpAndSettle();
       expect(path(), Routes.courierCash('k1'));
+    });
+
+    testWidgets('AC-2.2 CR-3: a courier opens only the movements whose remittance is on the phone', (tester) async {
+      stored = {'r1'};
+      final gone = _movement(const {
+        'id': 'm2',
+        'type': 'DELIVERY_PAYOUT',
+        'remittanceId': 'r9',
+        'remittanceCode': 'OT-9',
+        'beneficiaryName': 'Ana Prueba',
+      });
+      when(() => cash.myStatement())
+          .thenAnswer((_) async => CourierStatement(cash: _luis, movements: [delivery, gone]));
+      await pump(tester, _courier, Routes.cash);
+      Finder tile(String name) => find.widgetWithText(ListTile, name);
+      expect(find.descendant(of: tile('Rosa Prueba'), matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
+      expect(find.descendant(of: tile('Ana Prueba'), matching: find.byIcon(Icons.chevron_right)), findsNothing);
+
+      await tester.tap(find.text('Ana Prueba'));
+      await tester.pumpAndSettle();
+      expect(path(), Routes.cash);
+      await tester.tap(find.text('Rosa Prueba'));
+      await tester.pump();
+      expect(path(), Routes.remittance('r1'));
     });
 
     test('AC-2.3: every movement has its name in the courier\'s cash, the new ones included', () {

@@ -65,7 +65,13 @@ class _CourierCashPageState extends State<CourierCashPage> {
                       padding: EdgeInsets.all(24),
                       child: EmptyView(message: CourierTexts.courierNoMovements),
                     ),
-                  for (final movement in statement.movements) MovementTile(movement: movement),
+                  OpenableRemittances(
+                    builder: (context, ids) => Column(
+                      children: [
+                        for (final movement in statement.movements) MovementTile(movement: movement, openable: ids),
+                      ],
+                    ),
+                  ),
                   if (statement.movements.length >= 100)
                     Padding(
                       padding: const EdgeInsets.all(12),

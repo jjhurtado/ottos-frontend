@@ -84,8 +84,14 @@ class _Movements extends StatelessWidget {
                     message: state.filter.isEmpty ? CoreTexts.noMovements : CoreTexts.noMovementsFiltered,
                   ),
                 ),
-              for (final movement in result.items)
-                MovementTile.business(movement: movement, courierNames: courierNames),
+              OpenableRemittances(
+                builder: (context, ids) => Column(
+                  children: [
+                    for (final movement in result.items)
+                      MovementTile.business(movement: movement, courierNames: courierNames, openable: ids),
+                  ],
+                ),
+              ),
               if (loading && state.more)
                 const Padding(padding: EdgeInsets.all(12), child: LoadingView())
               else if (failed)

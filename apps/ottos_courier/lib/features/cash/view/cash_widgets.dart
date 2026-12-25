@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ottos_core/ottos_core.dart';
 
 import '../../../app/courier_texts.dart';
 import '../../../app/router.dart';
+import '../../../offline/remittance_source.dart';
 import '../../../offline/sync_cubit.dart';
 
 /// The balances of a cash box on navy, one line per currency.
@@ -115,17 +119,23 @@ class BusinessCashButtons extends StatelessWidget {
 /// remittance is named by its beneficiary, and tapping it opens the remittance.
 class MovementTile extends StatelessWidget {
   /// In a courier's cash, from the courier's point of view.
-  const MovementTile({super.key, required this.movement}) : business = false, courierNames = const {};
+  const MovementTile({super.key, required this.movement, required this.openable})
+    : business = false,
+      courierNames = const {};
 
   /// In the business cash: with the courier who got or gave the money back, and
   /// who registered it.
-  const MovementTile.business({super.key, required this.movement, required this.courierNames}) : business = true;
+  const MovementTile.business({super.key, required this.movement, required this.courierNames, required this.openable})
+    : business = true;
 
   final CashMovement movement;
   final bool business;
 
   /// Courier names by id.
   final Map<String, String> courierNames;
+
+  /// The remittances that can be opened, from [OpenableRemittances]; null for any.
+  final Set<String>? openable;
 
   @override
   Widget build(BuildContext context) {
@@ -138,8 +148,10 @@ class MovementTile extends StatelessWidget {
       actor: business ? movement.actorName ?? CoreTexts.system : null,
     );
     final remittanceId = movement.remittanceId;
+    final openable = this.openable;
     final canOpen =
         remittanceId != null &&
+        (openable == null || openable.contains(remittanceId)) &&
         (context.canDo(Permissions.remittancesRead) || context.canDo(Permissions.remittancesReadAssigned));
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -154,12 +166,58 @@ class MovementTile extends StatelessWidget {
             if (SyncCubit.isUnsent(movement)) CourierTexts.unsent,
           ].join(' · '),
         ),
-        trailing: Text(
-          '${incoming ? '+' : ''}${Formatters.money(movement.signedAmount, movement.currency)}',
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${incoming ? '+' : ''}${Formatters.money(movement.signedAmount, movement.currency)}',
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            ),
+            // Where only some of them open, say which.
+            if (canOpen && openable != null) const Icon(Icons.chevron_right, size: 20),
+          ],
         ),
         onTap: canOpen ? () => context.push(Routes.remittance(remittanceId)) : null,
       ),
     );
   }
+}
+
+/// Gives [builder] the remittances its [MovementTile]s can open, as
+/// [RemittanceSource.storedIds] says them, again after each sync.
+class OpenableRemittances extends StatefulWidget {
+  const OpenableRemittances({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, Set<String>? ids) builder;
+
+  @override
+  State<OpenableRemittances> createState() => _OpenableRemittancesState();
+}
+
+class _OpenableRemittancesState extends State<OpenableRemittances> {
+  late final StreamSubscription<void> _changes;
+
+  /// None until they are known.
+  Set<String>? _ids = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _changes = context.read<RemittanceSource>().changes.listen((_) => _load());
+    _load();
+  }
+
+  Future<void> _load() async {
+    final ids = await context.read<RemittanceSource>().storedIds();
+    if (mounted) setState(() => _ids = ids);
+  }
+
+  @override
+  void dispose() {
+    _changes.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _ids);
 }

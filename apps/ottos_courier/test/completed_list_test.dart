@@ -72,6 +72,9 @@ class _FakeSource implements RemittanceSource {
       PageResult(items: [...done], page: 0, size: 20, totalItems: done.length);
 
   @override
+  Future<Set<String>?> storedIds() async => null;
+
+  @override
   Future<Set<String>> pendingIds() async => {..._unsent};
 
   @override
