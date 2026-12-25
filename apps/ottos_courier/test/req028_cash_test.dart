@@ -425,6 +425,43 @@ void main() {
       expect(path(), Routes.remittance('r1'));
     });
 
+    testWidgets('AC-2.2 CR-6: back from the remittance, a courier\'s cash is loaded again', (tester) async {
+      when(() => cash.courierStatement('k1'))
+          .thenAnswer((_) async => CourierStatement(cash: _luis, movements: [delivery]));
+      await pump(tester, _reader, Routes.courierCash('k1'));
+      await tester.tap(find.text('Rosa Prueba'));
+      await tester.pumpAndSettle();
+      when(() => cash.courierStatement('k1'))
+          .thenAnswer((_) async => const CourierStatement(cash: _luis, movements: []));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(CourierTexts.courierNoMovements), findsOneWidget);
+    });
+
+    testWidgets('AC-2.2 CR-6: back from the remittance, the business cash is loaded again', (tester) async {
+      stubMovements((_, _) => page([delivery]));
+      await pump(tester, _reader, Routes.businessCash);
+      await tester.tap(find.text('Rosa Prueba'));
+      await tester.pumpAndSettle();
+      stubMovements((_, _) => page(const []));
+      when(() => cash.businessBalances()).thenAnswer((_) async => const [Balance(currency: 'USD', amount: 1350)]);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(CoreTexts.noMovements), findsOneWidget);
+      expect(find.text(Formatters.money(1350, 'USD')), findsOneWidget);
+    });
+
+    testWidgets('AC-2.2 CR-6: back from the remittance, «Mi caja» is loaded again', (tester) async {
+      when(() => cash.myStatement()).thenAnswer((_) async => CourierStatement(cash: _luis, movements: [delivery]));
+      await pump(tester, _courier, Routes.cash);
+      await tester.tap(find.text('Rosa Prueba'));
+      await tester.pumpAndSettle();
+      when(() => cash.myStatement()).thenAnswer((_) async => const CourierStatement(cash: _luis, movements: []));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(CourierTexts.noMovements), findsOneWidget);
+    });
+
     testWidgets('AC-2.2: who may not see remittances cannot open it', (tester) async {
       when(() => cash.courierStatement('k1'))
           .thenAnswer((_) async => CourierStatement(cash: _luis, movements: [delivery]));

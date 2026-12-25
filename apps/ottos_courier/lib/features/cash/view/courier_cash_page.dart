@@ -22,12 +22,13 @@ class _CourierCashPageState extends State<CourierCashPage> {
 
   Future<CourierStatement> _load() => context.read<CashRepository>().courierStatement(widget.courierId);
 
-  Future<void> _reload() {
+  Future<void> _reload() async {
+    if (!mounted) return;
     final next = _load();
     setState(() {
       _statement = next;
     });
-    return next.then((_) {}, onError: (_) {});
+    await next.then((_) {}, onError: (_) {});
   }
 
   @override
@@ -68,7 +69,8 @@ class _CourierCashPageState extends State<CourierCashPage> {
                   OpenableRemittances(
                     builder: (context, ids) => Column(
                       children: [
-                        for (final movement in statement.movements) MovementTile(movement: movement, openable: ids),
+                        for (final movement in statement.movements)
+                          MovementTile(movement: movement, openable: ids, onReturn: _reload),
                       ],
                     ),
                   ),

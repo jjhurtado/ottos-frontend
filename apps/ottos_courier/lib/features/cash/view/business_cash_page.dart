@@ -38,7 +38,10 @@ class BusinessCashPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     child: Text(CoreTexts.movements, style: Theme.of(context).textTheme.titleMedium),
                   ),
-                  _Movements(courierNames: {for (final courier in state.couriers) courier.courierId: courier.name}),
+                  _Movements(
+                    courierNames: {for (final courier in state.couriers) courier.courierId: courier.name},
+                    onReturn: () => _reload(context),
+                  ),
                 ],
               ),
             ),
@@ -49,14 +52,17 @@ class BusinessCashPage extends StatelessWidget {
   }
 
   /// The balances and the newest movements, with the filters chosen.
-  static Future<void> _reload(BuildContext context) =>
-      Future.wait([context.read<CashOverviewCubit>().load(), context.read<MovementLedgerCubit>().load(page: 0)]);
+  static Future<void> _reload(BuildContext context) async {
+    if (!context.mounted) return;
+    await Future.wait([context.read<CashOverviewCubit>().load(), context.read<MovementLedgerCubit>().load(page: 0)]);
+  }
 }
 
 class _Movements extends StatelessWidget {
-  const _Movements({required this.courierNames});
+  const _Movements({required this.courierNames, required this.onReturn});
 
   final Map<String, String> courierNames;
+  final Future<void> Function() onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +94,12 @@ class _Movements extends StatelessWidget {
                 builder: (context, ids) => Column(
                   children: [
                     for (final movement in result.items)
-                      MovementTile.business(movement: movement, courierNames: courierNames, openable: ids),
+                      MovementTile.business(
+                        movement: movement,
+                        courierNames: courierNames,
+                        openable: ids,
+                        onReturn: onReturn,
+                      ),
                   ],
                 ),
               ),

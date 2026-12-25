@@ -93,7 +93,8 @@ class CashPage extends StatelessWidget {
                     OpenableRemittances(
                       builder: (context, ids) => Column(
                         children: [
-                          for (final movement in statement.movements) MovementTile(movement: movement, openable: ids),
+                          for (final movement in statement.movements)
+                            MovementTile(movement: movement, openable: ids, onReturn: cubit.load),
                         ],
                       ),
                     ),

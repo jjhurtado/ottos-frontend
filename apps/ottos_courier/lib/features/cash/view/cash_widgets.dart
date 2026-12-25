@@ -119,14 +119,19 @@ class BusinessCashButtons extends StatelessWidget {
 /// remittance is named by its beneficiary, and tapping it opens the remittance.
 class MovementTile extends StatelessWidget {
   /// In a courier's cash, from the courier's point of view.
-  const MovementTile({super.key, required this.movement, required this.openable})
+  const MovementTile({super.key, required this.movement, required this.openable, required this.onReturn})
     : business = false,
       courierNames = const {};
 
   /// In the business cash: with the courier who got or gave the money back, and
   /// who registered it.
-  const MovementTile.business({super.key, required this.movement, required this.courierNames, required this.openable})
-    : business = true;
+  const MovementTile.business({
+    super.key,
+    required this.movement,
+    required this.courierNames,
+    required this.openable,
+    required this.onReturn,
+  }) : business = true;
 
   final CashMovement movement;
   final bool business;
@@ -136,6 +141,9 @@ class MovementTile extends StatelessWidget {
 
   /// The remittances that can be opened, from [OpenableRemittances]; null for any.
   final Set<String>? openable;
+
+  /// Back from its remittance, where money may have moved: reloads the page.
+  final Future<void> Function() onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +185,12 @@ class MovementTile extends StatelessWidget {
             if (canOpen && openable != null) const Icon(Icons.chevron_right, size: 20),
           ],
         ),
-        onTap: canOpen ? () => context.push(Routes.remittance(remittanceId)) : null,
+        onTap: canOpen
+            ? () async {
+                await context.push(Routes.remittance(remittanceId));
+                await onReturn();
+              }
+            : null,
       ),
     );
   }
