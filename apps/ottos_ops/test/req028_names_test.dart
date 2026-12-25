@@ -21,7 +21,7 @@ void main() {
     'remittanceId': 'r1',
     'remittanceCode': 'OT-1',
     'beneficiaryName': 'Rosa Prueba',
-    'note': 'OT-1',
+    'note': 'Void of OT-1',
   });
   late String date;
   setUp(() => date = Formatters.dateTime(movement.occurredAt));

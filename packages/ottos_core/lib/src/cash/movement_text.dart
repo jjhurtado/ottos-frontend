@@ -27,8 +27,8 @@ import '../utils/formatters.dart';
       actor,
       code,
       if (movement.rate != null) CoreTexts.exchangeRateValue(Formatters.money(movement.rate, null)),
-      // The server's note of a remittance's movement is its code: once is enough.
-      if (note != code) note,
+      // The server's own note only repeats the code: once is enough.
+      if (note != code && note != 'Void of $code') note,
     ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
   );
 }

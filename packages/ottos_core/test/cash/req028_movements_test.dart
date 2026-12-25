@@ -30,13 +30,13 @@ void main() {
 
   group('US-2 names', () {
     test('AC-2.1 BR-3: the name is the title; what it was, the date and the code go below, the code once', () {
-      for (final (type, kind) in [
-        ('DELIVERY_PAYOUT', 'Entrega'),
-        ('PICKUP_COLLECTION', 'Recogida'),
-        ('REMITTANCE_VOID_REVERSAL', 'Anulación'),
+      for (final (type, kind, note) in [
+        ('DELIVERY_PAYOUT', 'Entrega', 'OT-1'),
+        ('PICKUP_COLLECTION', 'Recogida', 'OT-1'),
+        ('REMITTANCE_VOID_REVERSAL', 'Anulación', 'Void of OT-1'),
       ]) {
         final text = movementText(
-          _movement({'type': type, 'beneficiaryName': ' Rosa Prueba ', 'remittanceCode': 'OT-1', 'note': 'OT-1'}),
+          _movement({'type': type, 'beneficiaryName': ' Rosa Prueba ', 'remittanceCode': 'OT-1', 'note': note}),
           title: 'Movimiento',
         );
         expect(text.title, 'Rosa Prueba');
