@@ -47,12 +47,12 @@ class _OpsRouterAppState extends State<_OpsRouterApp> {
     return MaterialApp.router(
       title: OpsTexts.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: _withBundledFont(OttosTheme.light()),
+      theme: _withBundledFont(OttosTheme.light(menus: const OttosMenuTheme.panel())),
       locale: OttosLocalization.locale,
       supportedLocales: OttosLocalization.supportedLocales,
       localizationsDelegates: OttosLocalization.delegates,
       routerConfig: _router,
-      builder: (context, child) => BusinessTimeScope(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => BusinessTimeScope(child: KeyboardDismisser(child: child ?? const SizedBox.shrink())),
     );
   }
 }

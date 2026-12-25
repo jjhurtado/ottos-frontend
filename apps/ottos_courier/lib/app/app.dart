@@ -118,11 +118,13 @@ class _CourierRouterAppState extends State<_CourierRouterApp> {
       localizationsDelegates: OttosLocalization.delegates,
       routerConfig: _router,
       builder: (context, child) => BusinessTimeScope(
-        child: SessionScope(
-          store: widget.store,
-          notifier: widget.notifier,
-          // Inside the session: before asking to update, what waits is sent.
-          child: widget.checksUpdates ? UpdateGate(child: child!) : child!,
+        child: KeyboardDismisser(
+          child: SessionScope(
+            store: widget.store,
+            notifier: widget.notifier,
+            // Inside the session: before asking to update, what waits is sent.
+            child: widget.checksUpdates ? UpdateGate(child: child!) : child!,
+          ),
         ),
       ),
     );

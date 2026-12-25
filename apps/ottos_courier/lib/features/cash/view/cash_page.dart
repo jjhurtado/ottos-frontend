@@ -36,6 +36,7 @@ class CashPage extends StatelessWidget {
           builder: (context, state) {
             final cubit = context.read<CashCubit>();
             final statement = state.statement;
+            final business = state.business;
             final couriers = state.couriers;
             final pending = state.pending;
             if (!state.loaded) {
@@ -51,6 +52,13 @@ class CashPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
+                  // What follows is from the last time it loaded.
+                  if (state.status == CashStatus.failure) ErrorView(message: state.error!, onRetry: cubit.load),
+                  if (business != null) ...[
+                    const _SectionTitle(CoreTexts.businessCash),
+                    _BusinessCashCard(balances: business),
+                    const SizedBox(height: 12),
+                  ],
                   if (couriers != null) ...[
                     _SectionTitle(CourierTexts.couriersCash),
                     if (couriers.isEmpty)
@@ -62,7 +70,7 @@ class CashPage extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                   if (statement != null) ...[
-                    BalancesCard(cash: statement.cash),
+                    BalancesCard(balances: statement.cash.balances),
                     if (pending != null) ...[
                       const SizedBox(height: 8),
                       PendingTotalsTiles(
@@ -82,7 +90,14 @@ class CashPage extends StatelessWidget {
                         padding: EdgeInsets.all(24),
                         child: EmptyView(message: CourierTexts.noMovements),
                       ),
-                    for (final movement in statement.movements) MovementTile(movement: movement),
+                    OpenableRemittances(
+                      builder: (context, ids) => Column(
+                        children: [
+                          for (final movement in statement.movements)
+                            MovementTile(movement: movement, openable: ids, onReturn: cubit.load),
+                        ],
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -104,6 +119,50 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    );
+  }
+}
+
+/// The business cash box (REQ-028 US-1): the balances open its page, with the
+/// movements; under them, deposits and withdrawals for who can make them.
+class _BusinessCashCard extends StatelessWidget {
+  const _BusinessCashCard({required this.balances});
+
+  final List<Balance> balances;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<CashCubit>();
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: OttosColors.navy,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () async {
+          await context.push(Routes.businessCash);
+          await cubit.load();
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(CourierTexts.availableBalance, style: textTheme.bodySmall?.copyWith(color: OttosColors.cream)),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(child: BalanceLines(balances: balances, fontSize: 22)),
+                  Text(CoreTexts.movements, style: textTheme.bodySmall?.copyWith(color: Colors.white)),
+                  const Icon(Icons.chevron_right, color: Colors.white),
+                ],
+              ),
+              if (context.canDo(Permissions.cashAdjust)) const SizedBox(height: 12),
+              BusinessCashButtons(balances: balances, onDone: cubit.load, color: Colors.white, height: 44),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

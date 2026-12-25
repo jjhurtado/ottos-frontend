@@ -1,6 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ottos_core/ottos_core.dart';
+
+import '../api/api_exception.dart';
+import '../models/cash.dart';
+import '../models/page_result.dart';
+import 'cash_repository.dart';
 
 enum MovementLedgerStatus { loading, success, failure }
 
@@ -10,6 +14,7 @@ final class MovementLedgerState extends Equatable {
     this.filter = const MovementFilter(),
     this.result,
     this.error,
+    this.more = false,
   });
 
   final MovementLedgerStatus status;
@@ -19,8 +24,12 @@ final class MovementLedgerState extends Equatable {
   final PageResult<CashMovement>? result;
   final String? error;
 
+  /// The latest request was for the page after the ones shown, to add it to
+  /// them (the app's «Ver más»), not for another page or filter.
+  final bool more;
+
   @override
-  List<Object?> get props => [status, filter, result?.page, result?.items, result?.totalItems, error];
+  List<Object?> get props => [status, filter, result?.page, result?.items, result?.totalItems, error, more];
 }
 
 /// Reads one page of a cash ledger.
@@ -58,6 +67,38 @@ class MovementLedgerCubit extends Cubit<MovementLedgerState> {
           ),
         );
       }
+    }
+  }
+
+  /// Adds the next page to the movements shown. One that came again, pushed down
+  /// by a movement registered in between, is not repeated.
+  Future<void> loadMore() async {
+    final shown = state.result;
+    if (shown == null || state.status == MovementLedgerStatus.loading) return;
+    final filter = state.filter;
+    final request = ++_request;
+    emit(MovementLedgerState(filter: filter, result: shown, more: true));
+    try {
+      final next = await _fetch(filter, page: shown.page + 1, size: pageSize);
+      if (isClosed || request != _request) return;
+      final result = PageResult(
+        items: {...shown.items, ...next.items}.toList(),
+        page: next.page,
+        size: next.size,
+        totalItems: next.totalItems,
+      );
+      emit(MovementLedgerState(status: MovementLedgerStatus.success, filter: filter, result: result));
+    } on ApiException catch (error) {
+      if (isClosed || request != _request) return;
+      emit(
+        MovementLedgerState(
+          status: MovementLedgerStatus.failure,
+          filter: filter,
+          result: shown,
+          error: error.message,
+          more: true,
+        ),
+      );
     }
   }
 

@@ -152,6 +152,14 @@ void main() {
     expect((await source.list()).map((r) => r.id), contains('a'));
   });
 
+  test('REQ-028 CR-3: the ones on the phone, open or completed, are the ones that open', () async {
+    await store.completeRemittance(_json('c', status: 'DELIVERED', completedAt: '2026-11-05T12:00:00Z'), voided: false);
+    expect(await source.storedIds(), {'a', 'b', 'c'});
+    for (final id in (await source.storedIds())!) {
+      expect((await source.get(id)).id, id);
+    }
+  });
+
   test('without network the action waits on the phone, without the strict PIN', () async {
     when(() => server.send(any())).thenThrow(_offline);
 
@@ -230,7 +238,7 @@ void main() {
       final afterDelivery = await sync.cash();
       expect(usd(afterDelivery), 400, reason: 'the courier paid out 100 USD');
       expect(SyncCubit.isUnsent(afterDelivery!.movements.first), isTrue);
-      expect(afterDelivery.movements.first.note, 'OT-a');
+      expect(afterDelivery.movements.first.remittanceCode, 'OT-a');
 
       await source.deliver(Remittance.fromJson(_json('b', type: 'PICKUP')));
       expect(usd(await sync.cash()), 500, reason: 'and collected 100 USD on the pickup');

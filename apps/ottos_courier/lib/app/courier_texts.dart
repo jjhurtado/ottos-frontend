@@ -147,18 +147,21 @@ abstract final class CourierTexts {
 
   // Cash
   static const balances = 'Saldo en mano';
+  static const availableBalance = 'Saldo disponible';
+  static const allDates = 'Todas las fechas';
 
   /// The courier's own money pending in «Mi caja» (REQ-021).
   static const ownToDeliver = 'Por entregar';
   static const ownToCollect = 'Por recoger';
   static const owesBusiness = 'Debes efectivo al negocio en alguna moneda.';
-  static const movements = 'Movimientos';
+  static const movements = CoreTexts.movements;
   static const noMovements = 'Todavía no tienes movimientos.';
   static const courierCash = 'Caja del repartidor';
   static const courierOwesBusiness = 'Debe efectivo al negocio en alguna moneda.';
   static const courierNoMovements = 'Todavía no tiene movimientos.';
   static const latestMovements = 'Se muestran los últimos 100 movimientos.';
 
+  /// Movement names from the courier's point of view; the rest, as the business calls them.
   static String movementTitle(String type) => switch (type) {
     'COURIER_FUNDING' => 'Fondos recibidos',
     'DELIVERY_PAYOUT' => 'Entrega de remesa',
@@ -166,6 +169,6 @@ abstract final class CourierTexts {
     'COURIER_RETURN' => 'Devolución al negocio',
     'COURIER_EXCHANGE_OUT' => 'Cambio de moneda: entregado',
     'COURIER_EXCHANGE_IN' => 'Cambio de moneda: recibido',
-    _ => 'Movimiento',
+    _ => CoreTexts.movementTitle(CashMovementType.fromCode(type)),
   };
 }

@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(_wildcard.fullName));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<Beneficiary>, '${OpsTexts.beneficiary} *'));
+    await tester.tap(find.widgetWithText(OttosDropdown<Beneficiary>, '${OpsTexts.beneficiary} *'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Rosa').last);
     await tester.pumpAndSettle();

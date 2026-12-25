@@ -7,6 +7,7 @@ import '../theme/ottos_colors.dart';
 import '../utils/business_time.dart';
 import '../utils/formatters.dart';
 import '../widgets/async_view.dart';
+import '../widgets/ottos_dropdown.dart';
 import '../widgets/remittance_title.dart';
 import '../widgets/remittance_type_badge.dart';
 import 'report_days.dart';
@@ -176,19 +177,7 @@ class _FiltersState extends State<_Filters> {
     Widget dropdown<T>(String label, T value, List<(T, String)> options, ValueChanged<T> onChanged, double width) =>
         SizedBox(
           width: widget.compact ? double.infinity : width,
-          child: DropdownButtonFormField<T>(
-            initialValue: value,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: label, isDense: true),
-            items: [
-              for (final (option, text) in options)
-                DropdownMenuItem(
-                  value: option,
-                  child: Text(text, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (value) => onChanged(value as T),
-          ),
+          child: OttosDropdown<T>(label: label, value: value, options: options, isDense: true, onChanged: onChanged),
         );
     final others = [
       dropdown<String?>(
@@ -252,9 +241,10 @@ class _FiltersState extends State<_Filters> {
           title: Text(filter.isFiltered ? ReportTexts.filtersActive : ReportTexts.filters),
           subtitle: const Text(ReportTexts.filtersHelp),
           tilePadding: EdgeInsets.zero,
-          childrenPadding: const EdgeInsets.only(bottom: 8),
+          // Room for the first field's floating label, which would be cut.
+          childrenPadding: const EdgeInsets.only(top: 10, bottom: 8),
           children: [
-            for (final (index, child) in others.indexed) ...[if (index > 0) const SizedBox(height: 8), child],
+            for (final (index, child) in others.indexed) ...[if (index > 0) const SizedBox(height: 16), child],
           ],
         ),
       ],

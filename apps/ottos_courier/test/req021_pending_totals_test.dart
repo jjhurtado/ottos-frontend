@@ -69,12 +69,14 @@ void main() {
   setUp(() {
     repository = _MockRemittances();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
     source = _MockSource();
     when(() => source.canSearch).thenReturn(true);
     when(() => source.canShowCompleted).thenReturn(true);
     when(() => source.completedAreLatest).thenReturn(false);
     when(() => source.list()).thenAnswer((_) async => [Remittance.fromJson(_json('a'))]);
     when(() => source.pendingIds()).thenAnswer((_) async => {});
+    when(() => source.storedIds()).thenAnswer((_) async => null);
     when(() => source.changes).thenAnswer((_) => const Stream.empty());
     when(() => source.totals).thenReturn(_business);
   });

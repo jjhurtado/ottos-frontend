@@ -128,37 +128,30 @@ class _FilterBar extends StatelessWidget {
         final filters = [
           SizedBox(
             width: 220,
-            child: DropdownButtonFormField<String?>(
-              // Rebuilt with the type too: it names the final status.
-              key: ValueKey('status-${filter.status}-${filter.type}'),
-              initialValue: filter.status,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: OpsTexts.status, isDense: true),
-              items: [
-                const DropdownMenuItem(value: null, child: Text(OpsTexts.allStatuses)),
+            child: OttosDropdown<String?>(
+              label: OpsTexts.status,
+              value: filter.status,
+              isDense: true,
+              options: [
+                (null, OpsTexts.allStatuses),
                 // Several statuses at once, as the Home's pending tiles open it (REQ-021).
-                if (filter.status?.contains(',') ?? false)
-                  DropdownMenuItem(value: filter.status, child: const Text(OpsTexts.pendingStatuses)),
+                if (filter.status?.contains(',') ?? false) (filter.status, OpsTexts.pendingStatuses),
                 for (final status in state.statuses)
-                  DropdownMenuItem(
-                    value: status.code,
-                    child: Text(CoreTexts.statusName(status.code, type: filter.type, fallback: status.name)),
-                  ),
+                  (status.code, CoreTexts.statusName(status.code, type: filter.type, fallback: status.name)),
               ],
               onChanged: (status) => change(filter.copyWith(status: status)),
             ),
           ),
           SizedBox(
             width: 200,
-            child: DropdownButtonFormField<RemittanceType?>(
-              key: ValueKey('type-${filter.type}'),
-              initialValue: filter.type,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: OpsTexts.type, isDense: true),
-              items: const [
-                DropdownMenuItem(value: null, child: Text(OpsTexts.allTypes)),
-                DropdownMenuItem(value: RemittanceType.delivery, child: Text(CoreTexts.delivery)),
-                DropdownMenuItem(value: RemittanceType.pickup, child: Text(CoreTexts.pickup)),
+            child: OttosDropdown<RemittanceType?>(
+              label: OpsTexts.type,
+              value: filter.type,
+              isDense: true,
+              options: const [
+                (null, OpsTexts.allTypes),
+                (RemittanceType.delivery, CoreTexts.delivery),
+                (RemittanceType.pickup, CoreTexts.pickup),
               ],
               onChanged: (type) => change(filter.copyWith(type: type)),
             ),
@@ -217,7 +210,7 @@ class _FilterBar extends StatelessWidget {
               title: Text(filter.isEmpty ? OpsTexts.filters : OpsTexts.filtersOn),
               initiallyExpanded: !filter.isEmpty,
               tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 8),
+              childrenPadding: const EdgeInsets.only(top: 10, bottom: 8),
               shape: const Border(),
               collapsedShape: const Border(),
               expandedAlignment: Alignment.centerLeft,

@@ -1,3 +1,4 @@
+import '../models/cash.dart';
 import '../models/remittance.dart';
 
 /// User-facing texts of the shared package. The interface is in Spanish only.
@@ -154,6 +155,48 @@ abstract final class CoreTexts {
   static const noteOptional = 'Nota (opcional)';
   static const amountRequired = 'Escribe un monto mayor que 0';
   static String movementRegistered(String amount) => 'Movimiento de $amount registrado';
+  static const movementUnconfirmed =
+      'No llegó la respuesta del servidor: el movimiento puede haberse registrado. Revisa los movimientos antes de '
+      'repetirlo.';
+
+  // Business cash (panel and app)
+  static const businessCash = 'Caja del negocio';
+  static const movements = 'Movimientos';
+  static const movementType = 'Tipo';
+  static const allMovementTypes = 'Todos los tipos';
+  static const noMovements = 'Sin movimientos.';
+  static const noMovementsFiltered = 'No hay movimientos con estos filtros';
+  static const clearFilters = 'Quitar filtros';
+  static const system = 'El sistema';
+  static const deposit = 'Depositar';
+  static const withdraw = 'Retirar';
+  static const depositHelp = 'Dinero que entra a la caja desde fuera: capital, CUP comprados…';
+  static const withdrawHelp = 'Dinero que sale de la caja: gastos, USD vendidos…';
+
+  /// Movement names from the business's point of view.
+  static String movementTitle(CashMovementType type) => switch (type) {
+    // Only in old data: since 2026-10-13 registering a remittance moves no cash.
+    CashMovementType.remittancePayment => 'Cobro de remesa',
+    CashMovementType.courierFunding => 'Fondos a repartidor',
+    CashMovementType.deliveryPayout => 'Entrega de remesa',
+    CashMovementType.pickupCollection => 'Recogida de remesa',
+    CashMovementType.courierReturn => 'Devolución de repartidor',
+    CashMovementType.businessDeposit => 'Depósito',
+    CashMovementType.businessWithdrawal => 'Retiro',
+    CashMovementType.courierExchangeOut => 'Cambio de moneda: entregado',
+    CashMovementType.courierExchangeIn => 'Cambio de moneda: recibido',
+    CashMovementType.remittanceVoidReversal => 'Anulación de remesa',
+    CashMovementType.unknown => 'Movimiento',
+  };
+
+  /// What a remittance's movement was, under its beneficiary's name.
+  static String movementKind(CashMovementType type) => switch (type) {
+    CashMovementType.remittancePayment => 'Cobro',
+    CashMovementType.deliveryPayout => delivery,
+    CashMovementType.pickupCollection => pickup,
+    CashMovementType.remittanceVoidReversal => 'Anulación',
+    _ => movementTitle(type),
+  };
 
   // Pickup rate
   static const pickupRate = 'Tasa de esta recogida';
@@ -261,6 +304,12 @@ abstract final class CoreTexts {
   static const cancel = 'Cancelar';
   static const confirm = 'Confirmar';
   static const empty = 'No hay nada que mostrar.';
+
+  // Dropdowns (REQ-027)
+  static const noMatches = 'Sin resultados';
+
+  /// «Buscar municipio», from the field's label («Municipio *»).
+  static String searchIn(String label) => 'Buscar ${label.replaceAll('*', '').trim().toLowerCase()}';
 
   // Remittances
   static const late = 'Atrasada';

@@ -6,6 +6,7 @@ import '../l10n/core_texts.dart';
 import '../models/courier.dart';
 import '../remittances/remittance_repository.dart';
 import 'async_view.dart';
+import 'ottos_dropdown.dart';
 
 typedef AssignInput = ({String courierId, String? note});
 
@@ -64,23 +65,19 @@ class _AssignDialogState extends State<_AssignDialog> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: couriers.any((courier) => courier.id == _courierId) ? _courierId : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: CoreTexts.courier),
-                  items: [
+                OttosDropdown<String>(
+                  label: CoreTexts.courier,
+                  value: _courierId,
+                  options: [
                     for (final courier in couriers)
-                      DropdownMenuItem(
-                        value: courier.id,
+                      (
+                        courier.id,
                         // The email tells apart couriers with the same name.
-                        child: Text(
-                          [
-                            courier.displayName,
-                            ?courier.email,
-                            CoreTexts.openRemittances(courier.openRemittances),
-                          ].join(' · '),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        [
+                          courier.displayName,
+                          ?courier.email,
+                          CoreTexts.openRemittances(courier.openRemittances),
+                        ].join(' · '),
                       ),
                   ],
                   onChanged: (id) => setState(() => _courierId = id),

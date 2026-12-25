@@ -5,9 +5,7 @@ import 'package:ottos_core/ottos_core.dart';
 
 import '../../../app/ops_texts.dart';
 import '../../../app/router.dart';
-import '../cubit/cash_overview_cubit.dart';
 import 'exchanges_to_review.dart';
-import '../cubit/movement_ledger_cubit.dart';
 import 'movement_ledger.dart';
 import '../../../widgets/page_header.dart';
 import '../../../widgets/refresh_on_return.dart';
@@ -61,16 +59,12 @@ class _CashView extends StatelessWidget {
       required String title,
       required String confirm,
       required Future<CashMovement> Function(CashInput) submit,
-      bool noteRequired = false,
-      String? help,
     }) => runCashOperation(
       context,
       title: title,
       confirmLabel: confirm,
       currencies: state.currencies,
       submit: submit,
-      noteRequired: noteRequired,
-      help: help,
       onDone: () => _reload(context),
     );
 
@@ -94,23 +88,21 @@ class _CashView extends StatelessWidget {
             actions: [
               if (user.can(Permissions.cashAdjust)) ...[
                 OutlinedButton.icon(
-                  onPressed: () => operate(
-                    title: OpsTexts.deposit,
-                    confirm: OpsTexts.deposit,
-                    submit: cash.deposit,
-                    noteRequired: true,
-                    help: OpsTexts.depositHelp,
+                  onPressed: () => runBusinessCashOperation(
+                    context,
+                    deposit: true,
+                    balances: state.balances,
+                    onDone: () => _reload(context),
                   ),
                   icon: const Icon(Icons.add),
                   label: const Text(OpsTexts.deposit),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => operate(
-                    title: OpsTexts.withdraw,
-                    confirm: OpsTexts.withdraw,
-                    submit: cash.withdraw,
-                    noteRequired: true,
-                    help: OpsTexts.withdrawHelp,
+                  onPressed: () => runBusinessCashOperation(
+                    context,
+                    deposit: false,
+                    balances: state.balances,
+                    onDone: () => _reload(context),
                   ),
                   icon: const Icon(Icons.remove),
                   label: const Text(OpsTexts.withdraw),

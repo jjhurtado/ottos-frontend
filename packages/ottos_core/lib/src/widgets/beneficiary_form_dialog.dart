@@ -12,6 +12,7 @@ import 'async_view.dart';
 import 'contact_picker_button.dart';
 import 'customer_form_dialog.dart';
 import 'form_pair.dart';
+import 'ottos_dropdown.dart';
 
 /// Creates a beneficiary for [customerId] (or without a customer when it is
 /// null), or edits [beneficiary]; returns the saved one, or null if cancelled. With [pickContact], a new beneficiary's name
@@ -174,6 +175,7 @@ class _BeneficiaryFormDialogState extends State<_BeneficiaryFormDialog> {
     return Form(
       key: _formKey,
       child: SingleChildScrollView(
+        padding: labelRoom,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -205,14 +207,10 @@ class _BeneficiaryFormDialogState extends State<_BeneficiaryFormDialog> {
             FormPair(
               first: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: DropdownButtonFormField<String>(
-                  initialValue: _provinceCode,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: '${CoreTexts.province} *'),
-                  items: [
-                    for (final province in provinces)
-                      DropdownMenuItem(value: province.code, child: Text(province.name)),
-                  ],
+                child: OttosDropdown<String>(
+                  label: '${CoreTexts.province} *',
+                  value: _provinceCode,
+                  options: [for (final province in provinces) (province.code, province.name)],
                   onChanged: _saving
                       ? null
                       : (code) => setState(() {
@@ -224,15 +222,11 @@ class _BeneficiaryFormDialogState extends State<_BeneficiaryFormDialog> {
               ),
               second: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: DropdownButtonFormField<String>(
+                child: OttosDropdown<String>(
                   key: ValueKey(_provinceCode),
-                  initialValue: inProvince.any((m) => m.code == _municipalityCode) ? _municipalityCode : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: '${CoreTexts.municipality} *'),
-                  items: [
-                    for (final municipality in inProvince)
-                      DropdownMenuItem(value: municipality.code, child: Text(municipality.name)),
-                  ],
+                  label: '${CoreTexts.municipality} *',
+                  value: _municipalityCode,
+                  options: [for (final municipality in inProvince) (municipality.code, municipality.name)],
                   onChanged: _saving ? null : (code) => setState(() => _municipalityCode = code),
                   validator: (code) => code == null ? CoreTexts.requiredField : null,
                 ),

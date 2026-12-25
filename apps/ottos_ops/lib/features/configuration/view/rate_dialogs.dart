@@ -229,18 +229,13 @@ class _TimeZoneField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<BusinessTimeZone>(
-          initialValue: chosen,
-          decoration: const InputDecoration(
-            labelText: OpsTexts.businessTimeZone,
-            helperText: OpsTexts.businessTimeZoneHint,
-          ),
-          items: [
+        OttosDropdown<BusinessTimeZone>(
+          label: OpsTexts.businessTimeZone,
+          helperText: OpsTexts.businessTimeZoneHint,
+          value: chosen,
+          options: [
             for (final zone in options)
-              DropdownMenuItem(
-                value: zone,
-                child: Text(zone == current ? '${zone.label} · ${OpsTexts.businessTimeZoneCurrent}' : zone.label),
-              ),
+              (zone, zone == current ? '${zone.label} · ${OpsTexts.businessTimeZoneCurrent}' : zone.label),
           ],
           onChanged: state.saving ? null : (zone) => state.update(() => state.values['zone'] = zone),
         ),

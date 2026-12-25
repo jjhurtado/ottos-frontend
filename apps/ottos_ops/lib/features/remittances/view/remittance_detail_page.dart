@@ -508,7 +508,7 @@ class _CashMovementsCardState extends State<_CashMovementsCard> {
             final movements = snapshot.data;
             if (movements == null) return const LinearProgressIndicator();
             if (movements.isEmpty) return const Text(OpsTexts.noMovements);
-            return Column(children: [for (final movement in movements) MovementTile(movement: movement)]);
+            return Column(children: [for (final movement in movements) MovementTile(movement: movement, named: false)]);
           },
         ),
       ],

@@ -211,7 +211,7 @@ void main() {
       expect(find.byTooltip('Cambiar remitente'), findsOneWidget);
       expect(find.text('Buscar otro beneficiario'), findsOneWidget);
       expect(find.text('Nuevo beneficiario'), findsOneWidget);
-      await tester.tap(find.byType(DropdownButtonFormField<Beneficiary>));
+      await tester.tap(find.byType(OttosDropdown<Beneficiary>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rosa Prueba · ${_rosa.address}').last);
       await tester.pumpAndSettle();
@@ -389,7 +389,7 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Registrar devolución'));
       await tester.pumpAndSettle();
       expect(find.text('Devolución de Luis'), findsOneWidget);
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       // As before: the cash page offers the currencies in the business's box (here only USD)
       expect(find.text('USD'), findsWidgets);
@@ -436,7 +436,7 @@ void main() {
       await tester.tap(find.text('Registrar devolución'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, '10');
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('EUR').last);
       await tester.pumpAndSettle();

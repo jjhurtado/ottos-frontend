@@ -4,7 +4,6 @@ import 'package:ottos_core/ottos_core.dart';
 
 import '../../../app/ops_texts.dart';
 import '../../../widgets/pagination_bar.dart';
-import '../cubit/movement_ledger_cubit.dart';
 import 'movement_tile.dart';
 
 /// The movements of a cash ledger with its filters (dates, type) and the
@@ -90,16 +89,14 @@ class _Filters extends StatelessWidget {
       children: [
         SizedBox(
           width: 260,
-          child: DropdownButtonFormField<CashMovementType?>(
-            key: ValueKey('type-${filter.type}'),
-            initialValue: filter.type,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: OpsTexts.type, isDense: true),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(OpsTexts.allMovementTypes)),
+          child: OttosDropdown<CashMovementType?>(
+            label: OpsTexts.type,
+            value: filter.type,
+            isDense: true,
+            options: [
+              (null, OpsTexts.allMovementTypes),
               for (final type in CashMovementType.values)
-                if (type != CashMovementType.unknown)
-                  DropdownMenuItem(value: type, child: Text(OpsTexts.movementTitle(type))),
+                if (type != CashMovementType.unknown) (type, OpsTexts.movementTitle(type)),
             ],
             onChanged: (type) => cubit.filter(filter.copyWith(type: type)),
           ),

@@ -5,12 +5,22 @@ import 'package:ottos_core/ottos_core.dart';
 enum CashStatus { loading, success, failure }
 
 final class CashState extends Equatable {
-  const CashState({this.status = CashStatus.loading, this.statement, this.couriers, this.pending, this.error});
+  const CashState({
+    this.status = CashStatus.loading,
+    this.statement,
+    this.business,
+    this.couriers,
+    this.pending,
+    this.error,
+  });
 
   final CashStatus status;
 
   /// The user's own cash; null for who carries none (sales).
   final CourierStatement? statement;
+
+  /// The business cash box, per currency; null for who cannot see it.
+  final List<Balance>? business;
 
   /// The cash each courier carries; null for who cannot see it.
   final List<CourierCash>? couriers;
@@ -23,10 +33,10 @@ final class CashState extends Equatable {
   bool get loaded => statement != null || couriers != null;
 
   @override
-  List<Object?> get props => [status, statement, couriers, pending, error];
+  List<Object?> get props => [status, statement, business, couriers, pending, error];
 }
 
-/// The user's own cash and, for who manages it, the couriers' cash.
+/// The user's own cash and, for who manages it, the business's and the couriers'.
 class CashCubit extends Cubit<CashState> {
   CashCubit({
     required this._cash,
@@ -41,26 +51,48 @@ class CashCubit extends Cubit<CashState> {
   /// Where the own cash comes from: the phone for couriers, who work offline.
   final Future<CourierStatement?> Function()? _ownStatement;
   final bool ownCash;
+
+  /// `cash:read`: the business cash and the couriers'.
   final bool couriersCash;
 
   /// The courier's open remittances as the phone has them, with the actions
   /// not sent yet applied, to sum what is pending (BR-7); null shows nothing.
   final Future<List<Remittance>> Function()? _assigned;
 
+  /// The latest request: an older answer is dropped (CR-4).
+  int _request = 0;
+
   Future<void> load() async {
+    if (isClosed) return;
+    final request = ++_request;
     try {
       final statement = !ownCash ? null : await (_ownStatement ?? _cash.myStatement)();
-      final couriers = couriersCash
-          ? ([...await _cash.couriers()]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())))
+      final managed = couriersCash
+          ? await Future.wait<Object>([_cash.businessBalances(), _cash.couriers()], eagerError: true)
           : null;
+      final couriers = managed == null
+          ? null
+          : ([...managed[1] as List<CourierCash>]
+              ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())));
       final assigned = _assigned;
       final pending = assigned == null ? null : PendingTotals.sum(await assigned());
-      emit(CashState(status: CashStatus.success, statement: statement, couriers: couriers, pending: pending));
+      if (isClosed || request != _request) return;
+      emit(
+        CashState(
+          status: CashStatus.success,
+          statement: statement,
+          business: managed?[0] as List<Balance>?,
+          couriers: couriers,
+          pending: pending,
+        ),
+      );
     } on ApiException catch (error) {
+      if (isClosed || request != _request) return;
       emit(
         CashState(
           status: CashStatus.failure,
           statement: state.statement,
+          business: state.business,
           couriers: state.couriers,
           pending: state.pending,
           error: error.message,

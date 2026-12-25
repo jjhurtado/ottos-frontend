@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'ottos_colors.dart';
+import 'ottos_menu_theme.dart';
 
 /// Material 3 theme built on the brand colors.
 abstract final class OttosTheme {
   /// Corner radius of cards; the dashed outline of a completed card uses the same one.
   static const double cardRadius = 14;
 
-  static ThemeData light() {
+  static ThemeData light({OttosMenuTheme menus = const OttosMenuTheme()}) {
     final scheme = ColorScheme.fromSeed(
       seedColor: OttosColors.navy,
       primary: OttosColors.navy,
@@ -64,6 +65,24 @@ abstract final class OttosTheme {
         ),
       ),
       chipTheme: const ChipThemeData(side: BorderSide.none),
+      popupMenuTheme: PopupMenuThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: OttosMenuTheme.elevation,
+        shadowColor: OttosMenuTheme.shadowColor,
+        shape: OttosMenuTheme.shape,
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: const WidgetStatePropertyAll(Colors.white),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(OttosMenuTheme.elevation),
+          shadowColor: const WidgetStatePropertyAll(OttosMenuTheme.shadowColor),
+          side: WidgetStatePropertyAll(OttosMenuTheme.shape.side),
+          shape: WidgetStatePropertyAll(OttosMenuTheme.shape),
+        ),
+      ),
+      extensions: [menus],
     );
   }
 }

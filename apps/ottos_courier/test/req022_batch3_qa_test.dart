@@ -12,6 +12,7 @@ import 'package:ottos_core/ottos_core.dart';
 import 'package:ottos_courier/features/cash/view/cash_page.dart';
 import 'package:ottos_courier/features/cash/view/courier_cash_page.dart';
 import 'package:ottos_courier/features/new_remittance/view/new_remittance_page.dart';
+import 'package:ottos_courier/offline/remittance_source.dart';
 
 class _MockRemittances extends Mock implements RemittanceRepository {}
 
@@ -67,6 +68,7 @@ void main() {
     customers = _MockCustomers();
     rates = _MockRates();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
   });
 
   /// A phone-sized screen with a button that opens [page], as the app's routes do.
@@ -89,6 +91,7 @@ void main() {
           RepositoryProvider<CustomerRepository>.value(value: customers),
           RepositoryProvider<RateRepository>.value(value: rates),
           RepositoryProvider<CashRepository>.value(value: cash),
+          RepositoryProvider<RemittanceSource>.value(value: OnlineSource(remittances: remittances)),
         ],
         child: BlocProvider.value(
           value: authBloc,
@@ -313,7 +316,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Devolución de Luis'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, '10');
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       expect(find.text('USD'), findsWidgets);
       expect(find.text('CUP'), findsWidgets);
