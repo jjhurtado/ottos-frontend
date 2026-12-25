@@ -235,19 +235,25 @@ void main() {
       expect(done, 1);
     });
 
-    testWidgets('AC-1.2: a lost answer warns that it may be registered, and closing reloads', (tester) async {
-      await send(tester);
-      answer.completeError(const ApiException(CoreTexts.networkError));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('puede haberse registrado'), findsOneWidget);
-      expect(done, 0);
+    for (final (name, error) in <(String, Object)>[
+      ('a lost answer', const ApiException(CoreTexts.networkError)),
+      ('CR-9 a proxy error', const ApiException('Bad gateway', statusCode: 502)),
+      ('CR-8 an unreadable answer', TypeError()),
+    ]) {
+      testWidgets('AC-1.2: $name warns that it may be registered, and closing reloads', (tester) async {
+        await send(tester);
+        answer.completeError(error);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('puede haberse registrado'), findsOneWidget);
+        expect(done, 0);
 
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(SnackBar), findsNothing);
-      expect(done, 1);
-    });
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(done, 1);
+      });
+    }
 
     testWidgets('AC-1.2: a refusal from the server keeps its own text and reloads nothing', (tester) async {
       await send(tester);

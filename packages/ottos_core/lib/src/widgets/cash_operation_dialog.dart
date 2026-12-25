@@ -39,8 +39,10 @@ Future<void> runCashOperation(
     submit: (input) async {
       try {
         return await submit(input);
-      } on ApiException catch (error) {
-        if (error.statusCode != null) rethrow;
+      } catch (error) {
+        // Only a 4xx says it was not registered: a proxy error or an unreadable answer leaves it unknown.
+        final status = error is ApiException ? error.statusCode : null;
+        if (status != null && status < 500) rethrow;
         answerLost = true;
         throw const ApiException(CoreTexts.movementUnconfirmed);
       }
