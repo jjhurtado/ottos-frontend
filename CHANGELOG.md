@@ -6,6 +6,8 @@ Cambios notables del frontend de Ottos (panel de operaciones y app de repartidor
 
 ## [Unreleased]
 
+## [1.0.0-rc.18] - 2026-12-24
+
 ### Añadido
 
 - App › Caja: quien gestiona el efectivo ve la caja del negocio, con su saldo por moneda, y puede depositar y retirar; al tocarla se abren sus movimientos, con filtros por tipo y fechas (REQ-028).
