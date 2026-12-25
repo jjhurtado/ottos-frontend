@@ -52,6 +52,8 @@ class CashPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
+                  // What follows is from the last time it loaded.
+                  if (state.status == CashStatus.failure) ErrorView(message: state.error!, onRetry: cubit.load),
                   if (business != null) ...[
                     const _SectionTitle(CoreTexts.businessCash),
                     _BusinessCashCard(balances: business),

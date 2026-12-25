@@ -263,6 +263,26 @@ void main() {
       expect(find.text('$_date · Ventas Prueba · CUP comprados'), findsOneWidget);
     });
 
+    testWidgets('AC-1.1 CR-5: a reload that fails says so above the old balance, with «Reintentar»', (tester) async {
+      await pump(tester, _reader, Routes.cash);
+      await tester.tap(find.text(CoreTexts.movements));
+      await tester.pumpAndSettle();
+      when(() => cash.businessBalances()).thenThrow(const ApiException(CoreTexts.networkError));
+      router.pop();
+      await tester.pumpAndSettle();
+
+      expect(path(), Routes.cash);
+      final balance = find.text(Formatters.money(1250, 'USD'));
+      expect(find.text(CoreTexts.networkError), findsOneWidget);
+      expect(tester.getTopLeft(find.text(CoreTexts.retry)).dy, lessThan(tester.getTopLeft(balance).dy));
+
+      when(() => cash.businessBalances()).thenAnswer((_) async => const [Balance(currency: 'USD', amount: 1270)]);
+      await tester.tap(find.text(CoreTexts.retry));
+      await tester.pumpAndSettle();
+      expect(find.text(CoreTexts.networkError), findsNothing);
+      expect(find.text(Formatters.money(1270, 'USD')), findsOneWidget);
+    });
+
     testWidgets('AC-1.4: filters by type and by dates, says when nothing matches and clears them', (tester) async {
       stubMovements((filter, _) => page(filter.isEmpty ? [_movement(const {})] : const []));
       await pump(tester, _reader, Routes.businessCash, size: const Size(800, 900));
