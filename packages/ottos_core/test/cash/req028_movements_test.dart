@@ -156,6 +156,78 @@ void main() {
     expect([input.amount, input.currency, input.note], [20, 'USD', 'Capital']);
     expect(done, 1);
   });
+
+  group('CR-1: an operation whose answer is late or lost', () {
+    late Completer<CashMovement> answer;
+    late int done;
+
+    /// Opens the shared dialog, as a courier's funding does, and sends 20 USD.
+    Future<void> send(WidgetTester tester) async {
+      answer = Completer();
+      done = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => runCashOperation(
+                  context,
+                  title: 'Fondos',
+                  confirmLabel: 'Entregar',
+                  currencies: const ['USD'],
+                  submit: (_) => answer.future,
+                  onDone: () => done++,
+                ),
+                child: const Text('Abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, '20');
+      await tester.tap(find.text('Entregar'));
+      await tester.pump();
+    }
+
+    testWidgets('AC-1.2: the back button does not close the dialog while it is being sent', (tester) async {
+      await send(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AlertDialog), findsOneWidget);
+
+      answer.complete(_movement());
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(done, 1);
+    });
+
+    testWidgets('AC-1.2: a lost answer warns that it may be registered, and closing reloads', (tester) async {
+      await send(tester);
+      answer.completeError(const ApiException(CoreTexts.networkError));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('puede haberse registrado'), findsOneWidget);
+      expect(done, 0);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(done, 1);
+    });
+
+    testWidgets('AC-1.2: a refusal from the server keeps its own text and reloads nothing', (tester) async {
+      await send(tester);
+      answer.completeError(const ApiException('Sin saldo', statusCode: 422));
+      await tester.pumpAndSettle();
+      expect(find.text('Sin saldo'), findsOneWidget);
+      await tester.tap(find.text(CoreTexts.cancel));
+      await tester.pumpAndSettle();
+      expect(done, 0);
+    });
+  });
 }
 
 PageResult<CashMovement> _pageOf(List<String> ids, {int page = 0, int total = 4}) => PageResult(

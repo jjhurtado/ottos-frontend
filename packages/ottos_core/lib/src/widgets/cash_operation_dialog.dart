@@ -19,6 +19,7 @@ List<String> courierCashCurrencies(List<Balance> balances) =>
     {...exchangeCurrencies, for (final balance in balances) balance.currency}.toList();
 
 /// Runs [showCashOperationDialog]; once a movement is registered, says so and calls [onDone].
+/// When the answer was lost the movement may be registered too: the dialog warns, and closing it also calls [onDone].
 Future<void> runCashOperation(
   BuildContext context, {
   required String title,
@@ -29,19 +30,30 @@ Future<void> runCashOperation(
   bool noteRequired = false,
   String? help,
 }) async {
+  var answerLost = false;
   final movement = await showCashOperationDialog(
     context,
     title: title,
     confirmLabel: confirmLabel,
     currencies: currencies,
-    submit: submit,
+    submit: (input) async {
+      try {
+        return await submit(input);
+      } on ApiException catch (error) {
+        if (error.statusCode != null) rethrow;
+        answerLost = true;
+        throw const ApiException(CoreTexts.movementUnconfirmed);
+      }
+    },
     noteRequired: noteRequired,
     help: help,
   );
-  if (movement == null || !context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(CoreTexts.movementRegistered(Formatters.money(movement.amount, movement.currency)))),
-  );
+  if (!context.mounted || (movement == null && !answerLost)) return;
+  if (movement != null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(CoreTexts.movementRegistered(Formatters.money(movement.amount, movement.currency)))),
+    );
+  }
   await onDone();
 }
 
@@ -153,77 +165,84 @@ class _CashOperationDialogState extends State<_CashOperationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 420,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: labelRoom,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.help != null) ...[Text(widget.help!), const SizedBox(height: 16)],
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _amount,
-                        enabled: !_saving,
-                        autofocus: true,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d{0,2}'))],
-                        decoration: const InputDecoration(labelText: '${CoreTexts.amount} *'),
-                        validator: (text) => (_parse(text ?? '') ?? 0) > 0 ? null : CoreTexts.amountRequired,
+    // Closed while sending, nobody would know whether it was registered.
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        title: Text(widget.title),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: labelRoom,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.help != null) ...[Text(widget.help!), const SizedBox(height: 16)],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _amount,
+                          enabled: !_saving,
+                          autofocus: true,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d{0,2}'))],
+                          decoration: const InputDecoration(labelText: '${CoreTexts.amount} *'),
+                          validator: (text) => (_parse(text ?? '') ?? 0) > 0 ? null : CoreTexts.amountRequired,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 120,
-                      child: OttosDropdown<String>(
-                        label: CoreTexts.currency,
-                        value: _currency,
-                        options: [for (final currency in widget.currencies) (currency, currency)],
-                        onChanged: _saving ? null : (currency) => setState(() => _currency = currency),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 120,
+                        child: OttosDropdown<String>(
+                          label: CoreTexts.currency,
+                          value: _currency,
+                          options: [for (final currency in widget.currencies) (currency, currency)],
+                          onChanged: _saving ? null : (currency) => setState(() => _currency = currency),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _note,
-                  enabled: !_saving,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    labelText: widget.noteRequired ? '${CoreTexts.reason} *' : CoreTexts.note,
+                    ],
                   ),
-                  validator: (text) =>
-                      widget.noteRequired && (text ?? '').trim().isEmpty ? CoreTexts.requiredField : null,
-                ),
-                if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  TextFormField(
+                    controller: _note,
+                    enabled: !_saving,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: widget.noteRequired ? '${CoreTexts.reason} *' : CoreTexts.note,
+                    ),
+                    validator: (text) =>
+                        widget.noteRequired && (text ?? '').trim().isEmpty ? CoreTexts.requiredField : null,
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: const Text(CoreTexts.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: _saving
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : Text(widget.confirmLabel),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text(CoreTexts.cancel)),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                )
-              : Text(widget.confirmLabel),
-        ),
-      ],
     );
   }
 }

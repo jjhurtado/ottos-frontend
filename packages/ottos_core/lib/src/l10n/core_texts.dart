@@ -155,6 +155,9 @@ abstract final class CoreTexts {
   static const noteOptional = 'Nota (opcional)';
   static const amountRequired = 'Escribe un monto mayor que 0';
   static String movementRegistered(String amount) => 'Movimiento de $amount registrado';
+  static const movementUnconfirmed =
+      'No llegó la respuesta del servidor: el movimiento puede haberse registrado. Revisa los movimientos antes de '
+      'repetirlo.';
 
   // Business cash (panel and app)
   static const businessCash = 'Caja del negocio';
