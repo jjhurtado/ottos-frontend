@@ -82,6 +82,7 @@ void main() {
         return page == 0 ? _page0 : _page1;
       });
       addTearDown(cubit.close);
+      await cubit.load();
       await cubit.loadMore();
       expect(cubit.state.status, MovementLedgerStatus.failure);
       expect(cubit.state.more, isTrue);
@@ -99,6 +100,7 @@ void main() {
         return filter == deposits ? _pageOf(['z']) : _page0;
       });
       addTearDown(cubit.close);
+      await cubit.load();
       final more = cubit.loadMore();
       await cubit.filter(deposits);
       late.complete(_page1);
