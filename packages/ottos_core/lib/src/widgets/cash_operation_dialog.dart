@@ -8,6 +8,8 @@ import '../l10n/core_texts.dart';
 import '../models/cash.dart';
 import '../models/exchange.dart';
 import '../utils/formatters.dart';
+import 'form_pair.dart';
+import 'ottos_dropdown.dart';
 
 /// Currencies to fund a courier or take a return in: the cash's own ones, then any other the courier holds.
 List<String> courierCashCurrencies(List<Balance> balances) =>
@@ -104,7 +106,8 @@ class _CashOperationDialogState extends State<_CashOperationDialog> {
   static double? _parse(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    // Money: a second tap before the button is redrawn must not register it twice.
+    if (_saving || !_formKey.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -132,54 +135,56 @@ class _CashOperationDialogState extends State<_CashOperationDialog> {
         width: 420,
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (widget.help != null) ...[Text(widget.help!), const SizedBox(height: 16)],
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _amount,
-                      enabled: !_saving,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d{0,2}'))],
-                      decoration: const InputDecoration(labelText: '${CoreTexts.amount} *'),
-                      validator: (text) => (_parse(text ?? '') ?? 0) > 0 ? null : CoreTexts.amountRequired,
+          child: SingleChildScrollView(
+            padding: labelRoom,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.help != null) ...[Text(widget.help!), const SizedBox(height: 16)],
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _amount,
+                        enabled: !_saving,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d{0,2}'))],
+                        decoration: const InputDecoration(labelText: '${CoreTexts.amount} *'),
+                        validator: (text) => (_parse(text ?? '') ?? 0) > 0 ? null : CoreTexts.amountRequired,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 120,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _currency,
-                      decoration: const InputDecoration(labelText: CoreTexts.currency),
-                      items: [
-                        for (final currency in widget.currencies)
-                          DropdownMenuItem(value: currency, child: Text(currency)),
-                      ],
-                      onChanged: _saving ? null : (currency) => setState(() => _currency = currency!),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 120,
+                      child: OttosDropdown<String>(
+                        label: CoreTexts.currency,
+                        value: _currency,
+                        options: [for (final currency in widget.currencies) (currency, currency)],
+                        onChanged: _saving ? null : (currency) => setState(() => _currency = currency),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _note,
-                enabled: !_saving,
-                maxLines: 2,
-                decoration: InputDecoration(labelText: widget.noteRequired ? '${CoreTexts.reason} *' : CoreTexts.note),
-                validator: (text) =>
-                    widget.noteRequired && (text ?? '').trim().isEmpty ? CoreTexts.requiredField : null,
-              ),
-              if (_error != null) ...[
+                  ],
+                ),
                 const SizedBox(height: 12),
-                Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                TextFormField(
+                  controller: _note,
+                  enabled: !_saving,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: widget.noteRequired ? '${CoreTexts.reason} *' : CoreTexts.note,
+                  ),
+                  validator: (text) =>
+                      widget.noteRequired && (text ?? '').trim().isEmpty ? CoreTexts.requiredField : null,
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -131,15 +131,10 @@ class _NewRemittanceViewState extends State<_NewRemittanceView> {
                           const SizedBox(width: 16),
                           SizedBox(
                             width: 200,
-                            child: DropdownButtonFormField<String>(
-                              // Pickups and deliveries offer their own currencies.
-                              key: ValueKey(state.type),
-                              initialValue: state.targetCurrency,
-                              decoration: const InputDecoration(labelText: OpsTexts.targetCurrency),
-                              items: [
-                                for (final currency in state.targetCurrencies)
-                                  DropdownMenuItem(value: currency, child: Text(currency)),
-                              ],
+                            child: OttosDropdown<String>(
+                              label: OpsTexts.targetCurrency,
+                              value: state.targetCurrency,
+                              options: [for (final currency in state.targetCurrencies) (currency, currency)],
                               onChanged: state.submitting ? null : cubit.targetCurrencyChanged,
                             ),
                           ),

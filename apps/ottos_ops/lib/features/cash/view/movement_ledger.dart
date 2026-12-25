@@ -90,16 +90,14 @@ class _Filters extends StatelessWidget {
       children: [
         SizedBox(
           width: 260,
-          child: DropdownButtonFormField<CashMovementType?>(
-            key: ValueKey('type-${filter.type}'),
-            initialValue: filter.type,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: OpsTexts.type, isDense: true),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(OpsTexts.allMovementTypes)),
+          child: OttosDropdown<CashMovementType?>(
+            label: OpsTexts.type,
+            value: filter.type,
+            isDense: true,
+            options: [
+              (null, OpsTexts.allMovementTypes),
               for (final type in CashMovementType.values)
-                if (type != CashMovementType.unknown)
-                  DropdownMenuItem(value: type, child: Text(OpsTexts.movementTitle(type))),
+                if (type != CashMovementType.unknown) (type, OpsTexts.movementTitle(type)),
             ],
             onChanged: (type) => cubit.filter(filter.copyWith(type: type)),
           ),

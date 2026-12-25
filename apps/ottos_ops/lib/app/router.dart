@@ -45,6 +45,7 @@ abstract final class Routes {
 
 GoRouter buildRouter(AuthBloc authBloc) {
   return GoRouter(
+    observers: [KeyboardDismissObserver()],
     initialLocation: Destinations.home.path,
     refreshListenable: GoRouterRefreshStream(authBloc.stream),
     redirect: (context, state) {

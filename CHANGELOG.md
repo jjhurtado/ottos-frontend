@@ -6,6 +6,15 @@ Cambios notables del frontend de Ottos (panel de operaciones y app de repartidor
 
 ## [Unreleased]
 
+### Cambiado
+
+- App y panel: las listas desplegables se abren debajo de su campo y con su mismo ancho, con la opción elegida marcada; desde 8 opciones se puede buscar escribiendo, sin importar mayúsculas ni acentos. Los demás menús toman la misma forma (REQ-027).
+
+### Corregido
+
+- App y panel en el teléfono: el teclado se cierra al tocar fuera del campo o al desplazar la página, y ya no vuelve solo al cerrar un diálogo, un calendario o un menú (REQ-027).
+- App y panel: la etiqueta del primer campo de los formularios y de los filtros ya no sale cortada (REQ-027).
+
 ## [1.0.0-rc.17] - 2026-11-15
 
 ### Cambiado

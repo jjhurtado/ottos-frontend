@@ -91,15 +91,13 @@ class _Filters extends StatelessWidget {
       children: [
         SizedBox(
           width: 200,
-          child: DropdownButtonFormField<String?>(
-            key: ValueKey('target-${filter.targetType}'),
-            initialValue: filter.targetType,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: OpsTexts.target, isDense: true),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(OpsTexts.allTargets)),
-              for (final type in OpsTexts.auditActions.keys)
-                DropdownMenuItem(value: type, child: Text(OpsTexts.auditTarget(type))),
+          child: OttosDropdown<String?>(
+            label: OpsTexts.target,
+            value: filter.targetType,
+            isDense: true,
+            options: [
+              (null, OpsTexts.allTargets),
+              for (final type in OpsTexts.auditActions.keys) (type, OpsTexts.auditTarget(type)),
             ],
             // Another target type has other actions: the chosen one may not apply.
             onChanged: (type) => cubit.filter(filter.copyWith(targetType: type, action: null)),
@@ -107,14 +105,13 @@ class _Filters extends StatelessWidget {
         ),
         SizedBox(
           width: 280,
-          child: DropdownButtonFormField<String?>(
-            key: ValueKey('action-${filter.targetType}-${filter.action}'),
-            initialValue: actions.contains(filter.action) ? filter.action : null,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: OpsTexts.action, isDense: true),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(OpsTexts.allActions)),
-              for (final action in actions) DropdownMenuItem(value: action, child: Text(OpsTexts.auditAction(action))),
+          child: OttosDropdown<String?>(
+            label: OpsTexts.action,
+            value: actions.contains(filter.action) ? filter.action : null,
+            isDense: true,
+            options: [
+              (null, OpsTexts.allActions),
+              for (final action in actions) (action, OpsTexts.auditAction(action)),
             ],
             onChanged: (action) => cubit.filter(filter.copyWith(action: action)),
           ),

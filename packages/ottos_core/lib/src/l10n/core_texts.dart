@@ -262,6 +262,12 @@ abstract final class CoreTexts {
   static const confirm = 'Confirmar';
   static const empty = 'No hay nada que mostrar.';
 
+  // Dropdowns (REQ-027)
+  static const noMatches = 'Sin resultados';
+
+  /// «Buscar municipio», from the field's label («Municipio *»).
+  static String searchIn(String label) => 'Buscar ${label.replaceAll('*', '').trim().toLowerCase()}';
+
   // Remittances
   static const late = 'Atrasada';
   static const postpone = 'Aplazar';

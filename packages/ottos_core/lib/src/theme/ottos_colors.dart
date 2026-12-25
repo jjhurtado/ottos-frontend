@@ -47,4 +47,8 @@ abstract final class OttosColors {
   /// the line above it.
   static const dayRowSurface = Color(0xFFEEF2F8);
   static const dayRowBorder = Color(0xFF9A9DA8);
+
+  /// Menus (REQ-027): their outline and the tint of the chosen option.
+  static const menuBorder = Color(0xFFD9DCE3);
+  static const menuSelected = Color(0xFFE4F3F6);
 }

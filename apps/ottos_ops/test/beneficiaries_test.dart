@@ -166,11 +166,11 @@ void main() {
       expect(find.text(OpsTexts.editBeneficiary), findsOneWidget);
       await tester.enterText(find.widgetWithText(TextFormField, 'Beneficiario Suelto'), 'Juana Suelta');
       // Imported without a municipality: the form asks for one before saving.
-      await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, '${CoreTexts.province} *'));
+      await tester.tap(find.widgetWithText(OttosDropdown<String>, '${CoreTexts.province} *'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('La Habana').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, '${CoreTexts.municipality} *'));
+      await tester.tap(find.widgetWithText(OttosDropdown<String>, '${CoreTexts.municipality} *'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Boyeros').last);
       await tester.pumpAndSettle();

@@ -384,27 +384,7 @@ class _CustomerField extends StatelessWidget {
           prefixIcon: Icon(Icons.search),
         ),
       ),
-      optionsViewBuilder: (context, onSelected, options) => Align(
-        alignment: Alignment.topLeft,
-        child: Material(
-          elevation: 4,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280, maxWidth: 672),
-            child: ListView(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              children: [
-                for (final customer in options)
-                  ListTile(
-                    title: Text(customer.fullName),
-                    subtitle: Text(customer.contactLine),
-                    onTap: () => onSelected(customer),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      optionsViewBuilder: (context, onSelected, options) => CustomerOptions(options: options, onSelected: onSelected),
     );
   }
 }
@@ -441,20 +421,13 @@ class _BeneficiaryField extends StatelessWidget {
             child: const Text(OpsTexts.noBeneficiaries),
           )
         else
-          DropdownButtonFormField<Beneficiary>(
-            key: ValueKey('${state.customer!.id}-${state.beneficiaries.length}-${state.beneficiary?.id}'),
-            initialValue: state.beneficiary,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: '${OpsTexts.beneficiary} *',
-              errorText: showError && state.beneficiary == null ? CoreTexts.requiredField : null,
-            ),
-            items: [
+          OttosDropdown<Beneficiary>(
+            label: '${OpsTexts.beneficiary} *',
+            value: state.beneficiary,
+            errorText: showError && state.beneficiary == null ? CoreTexts.requiredField : null,
+            options: [
               for (final beneficiary in state.beneficiaries)
-                DropdownMenuItem(
-                  value: beneficiary,
-                  child: Text('${beneficiary.fullName} · ${beneficiary.address}', overflow: TextOverflow.ellipsis),
-                ),
+                (beneficiary, '${beneficiary.fullName} · ${beneficiary.address}'),
             ],
             onChanged: state.submitting ? null : cubit.beneficiarySelected,
           ),

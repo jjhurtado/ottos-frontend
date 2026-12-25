@@ -98,6 +98,7 @@ class _CustomerFormDialogState extends State<_CustomerFormDialog> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
+            padding: labelRoom,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

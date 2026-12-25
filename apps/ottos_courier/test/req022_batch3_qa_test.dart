@@ -313,7 +313,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Devolución de Luis'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, '10');
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       expect(find.text('USD'), findsWidgets);
       expect(find.text('CUP'), findsWidgets);

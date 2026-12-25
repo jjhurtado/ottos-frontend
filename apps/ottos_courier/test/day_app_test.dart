@@ -492,7 +492,7 @@ void main() {
 
       await tester.tap(find.text(CourierTexts.assignToCourier));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Luis').last);
       await tester.pumpAndSettle();

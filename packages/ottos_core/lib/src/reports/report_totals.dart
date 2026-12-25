@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../models/report_detail.dart';
+import '../utils/search_text.dart';
 
 /// The sums of some remittances of the month's detail, voided ones left out,
 /// with the monthly report's rules: they match `GET /reports/monthly` when
@@ -168,8 +169,10 @@ class ReportFilter extends Equatable {
     if (row.isVoided && !showVoided) return false;
     // The search box matches the code or the beneficiary's name (REQ-019),
     // with or without accents: «perez» finds «Pérez».
-    final query = _fold(code.trim());
-    if (query.isNotEmpty && !_fold(row.code).contains(query) && !_fold(row.beneficiaryName ?? '').contains(query)) {
+    final query = foldForSearch(code.trim());
+    if (query.isNotEmpty &&
+        !foldForSearch(row.code).contains(query) &&
+        !foldForSearch(row.beneficiaryName ?? '').contains(query)) {
       return false;
     }
     if (type != null && row.type.code != type) return false;
@@ -194,12 +197,4 @@ class ReportFilter extends Equatable {
 
   @override
   List<Object?> get props => [code, type, status, courier, onlyOnTheHouse, showVoided, newestFirst];
-}
-
-/// Upper case without the Spanish accents, for searching. It folds only the
-/// precomposed upper-case letters; a name typed with a combining accent
-/// (`e` + U+0301) does not match the plain letter, the same limit as the backend.
-String _fold(String text) {
-  const plain = {'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U', 'Ñ': 'N'};
-  return text.toUpperCase().split('').map((char) => plain[char] ?? char).join();
 }
