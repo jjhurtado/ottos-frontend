@@ -6,6 +6,23 @@ Cambios notables del frontend de Ottos (panel de operaciones y app de repartidor
 
 ## [Unreleased]
 
+## [1.0.0-rc.18] - 2026-12-24
+
+### Añadido
+
+- App › Caja: quien gestiona el efectivo ve la caja del negocio, con su saldo por moneda, y puede depositar y retirar; al tocarla se abren sus movimientos, con filtros por tipo y fechas (REQ-028).
+
+### Cambiado
+
+- App y panel › Caja: los movimientos de una remesa llevan de título el nombre del beneficiario, también sin conexión; en la app, al tocarlos se abre la remesa (REQ-028).
+- App y panel: las listas desplegables se abren debajo de su campo y con su mismo ancho, con la opción elegida marcada; desde 8 opciones se puede buscar escribiendo, sin importar mayúsculas ni acentos. Los demás menús toman la misma forma (REQ-027).
+
+### Corregido
+
+- App y panel › Caja: al registrar un movimiento, el botón atrás ya no cierra el formulario mientras se envía y, si no llega la respuesta, avisa de que puede haberse registrado (REQ-028).
+- App y panel en el teléfono: el teclado se cierra al tocar fuera del campo o al desplazar la página, y ya no vuelve solo al cerrar un diálogo, un calendario o un menú (REQ-027).
+- App y panel: la etiqueta del primer campo de los formularios y de los filtros ya no sale cortada (REQ-027).
+
 ## [1.0.0-rc.17] - 2026-11-15
 
 ### Cambiado

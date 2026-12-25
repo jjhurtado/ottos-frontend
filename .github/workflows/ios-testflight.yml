@@ -1,15 +1,18 @@
 # Builds the mobile app for iPhone on a GitHub Mac and uploads it to TestFlight.
-# Run it by hand: Actions › "iOS · TestFlight" › Run workflow.
+# It never runs on ordinary pushes or pull requests. It runs only when a commit of main gets the tag
+# ios-<build> (ios-21 for version 1.0.0-rc.18+21), or by hand: Actions › "iOS · TestFlight" › Run workflow.
 #
 # Needs these repository secrets (Settings › Secrets and variables › Actions):
 #   APPLE_TEAM_ID                 Team ID of the Apple Developer account
-#   APP_STORE_CONNECT_KEY_ID      ID of an App Store Connect API key (role App Manager or Admin)
+#   APP_STORE_CONNECT_KEY_ID      ID of an App Store Connect API key (team key, role Admin: automatic signing needs it)
 #   APP_STORE_CONNECT_ISSUER_ID   Issuer ID shown above the API keys
 #   APP_STORE_CONNECT_KEY_P8      Contents of that key's AuthKey_XXXX.p8 file
 # The repository is public: secrets never reach the logs, and nothing here prints them.
 name: iOS · TestFlight
 
 on:
+  push:
+    tags: ["ios-[0-9]+"]
   workflow_dispatch:
     inputs:
       api_url:
@@ -26,7 +29,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-26 # Xcode 26, the version App Store Connect asks for
     timeout-minutes: 45
     env:
       APP_DIR: apps/ottos_courier
@@ -35,10 +38,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      # The tag must name the build it uploads and sit on main, so a mistyped tag spends no build.
+      - name: Check the tag
+        if: github.event_name == 'push'
+        run: |
+          BUILD=$(sed -nE 's/^version:.*\+([0-9]+)$/\1/p' "$APP_DIR/pubspec.yaml")
+          if [ "$GITHUB_REF_NAME" != "ios-$BUILD" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match build $BUILD of pubspec.yaml" >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "The tagged commit is not on main" >&2; exit 1; }
 
       # Flutter installed by hand, checked against the published sha256.
       # subosito/flutter-action uses actions/cache by tag, which the repository's
-      # SHA-pinning rule blocks. macos-15 runners are arm64.
+      # SHA-pinning rule blocks. macos-26 runners are arm64.
       - name: Install Flutter 3.47.7
         env:
           FLUTTER_VERSION: 3.47.7
@@ -76,7 +91,7 @@ jobs:
       - name: Prepare the Xcode project
         working-directory: ${{ env.APP_DIR }}
         env:
-          API_URL: ${{ inputs.api_url }}
+          API_URL: ${{ inputs.api_url || 'https://api.remesadeotto.com' }}
         run: |
           if ! printf '%s' "$API_URL" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'; then
             echo "api_url must be an https origin such as https://api.remesadeotto.com" >&2

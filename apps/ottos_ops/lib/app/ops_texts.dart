@@ -40,7 +40,7 @@ abstract final class OpsTexts {
   static const onlyToReview = CoreTexts.toReview;
   static const filters = 'Filtros';
   static const filtersOn = 'Filtros (activos)';
-  static const clearFilters = 'Quitar filtros';
+  static const clearFilters = CoreTexts.clearFilters;
   static const noRemittances = 'No hay remesas con estos filtros.';
   static const code = 'Código';
   static const type = 'Tipo';
@@ -196,46 +196,31 @@ abstract final class OpsTexts {
       '$name dejará de aparecer como beneficiario de este cliente. Las remesas anteriores no cambian.';
 
   // Cash
-  static const businessCash = 'Caja del negocio';
+  static const businessCash = CoreTexts.businessCash;
   static const businessCashHelp =
       'Efectivo disponible en Cuba para las entregas: sube con depósitos y devoluciones de repartidores, baja con '
       'fondos y retiros. Lo cobrado a los remitentes está en Reportes.';
   static const couriersCash = 'Efectivo de los repartidores';
-  static const movements = 'Movimientos';
-  static const allMovementTypes = 'Todos los tipos';
-  static const noMovementsFiltered = 'No hay movimientos con estos filtros';
+  static const movements = CoreTexts.movements;
+  static const allMovementTypes = CoreTexts.allMovementTypes;
+  static const noMovementsFiltered = CoreTexts.noMovementsFiltered;
   static const cashMovements = 'Movimientos de caja';
   static const balance = 'Saldo';
   static const currency = 'Moneda';
   static const amountRequired = 'Escribe un monto mayor que 0';
   static const noBalances = 'Sin saldo todavía.';
   static const noCourierCash = 'Ningún repartidor tiene movimientos de caja.';
-  static const noMovements = 'Sin movimientos.';
+  static const noMovements = CoreTexts.noMovements;
   static const courierOwes = 'Debe efectivo al negocio en alguna moneda.';
-  static const deposit = 'Depositar';
-  static const withdraw = 'Retirar';
-  static const depositHelp = 'Dinero que entra a la caja desde fuera: capital, CUP comprados…';
-  static const withdrawHelp = 'Dinero que sale de la caja: gastos, USD vendidos…';
+  static const deposit = CoreTexts.deposit;
+  static const withdraw = CoreTexts.withdraw;
   static const fund = 'Entregar fondos';
   static const registerReturn = 'Registrar devolución';
   static String fundCourierTitle(String name) => 'Entregar fondos a $name';
   static String courierReturnTitle(String name) => 'Devolución de $name';
 
   /// Movement names from the business's point of view.
-  static String movementTitle(CashMovementType type) => switch (type) {
-    // Only in old data: since 2026-10-13 registering a remittance moves no cash.
-    CashMovementType.remittancePayment => 'Cobro de remesa',
-    CashMovementType.courierFunding => 'Fondos a repartidor',
-    CashMovementType.deliveryPayout => 'Entrega de remesa',
-    CashMovementType.pickupCollection => 'Recogida de remesa',
-    CashMovementType.courierReturn => 'Devolución de repartidor',
-    CashMovementType.businessDeposit => 'Depósito',
-    CashMovementType.businessWithdrawal => 'Retiro',
-    CashMovementType.courierExchangeOut => 'Cambio de moneda: entregado',
-    CashMovementType.courierExchangeIn => 'Cambio de moneda: recibido',
-    CashMovementType.remittanceVoidReversal => 'Anulación de remesa',
-    CashMovementType.unknown => 'Movimiento',
-  };
+  static String movementTitle(CashMovementType type) => CoreTexts.movementTitle(type);
 
   // Configuration
   static const generalSettings = 'Ajustes generales';
@@ -421,7 +406,7 @@ abstract final class OpsTexts {
   static const when = 'Fecha';
   static const fromDate = 'Desde';
   static const toDate = 'Hasta';
-  static const system = 'El sistema';
+  static const system = CoreTexts.system;
   static const noAuditEntries = 'No hay cambios registrados con estos filtros.';
 
   static String auditTarget(String type) => switch (type) {

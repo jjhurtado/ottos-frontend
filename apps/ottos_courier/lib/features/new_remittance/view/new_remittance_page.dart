@@ -133,15 +133,10 @@ class _FormState extends State<_Form> {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: DropdownButtonFormField<String>(
-                    // Pickups and deliveries offer their own currencies.
-                    key: ValueKey(state.type),
-                    initialValue: state.targetCurrency,
-                    decoration: const InputDecoration(labelText: CourierTexts.targetCurrency),
-                    items: [
-                      for (final currency in state.targetCurrencies)
-                        DropdownMenuItem(value: currency, child: Text(currency)),
-                    ],
+                  child: OttosDropdown<String>(
+                    label: CourierTexts.targetCurrency,
+                    value: state.targetCurrency,
+                    options: [for (final currency in state.targetCurrencies) (currency, currency)],
                     onChanged: enabled ? cubit.targetCurrencyChanged : null,
                   ),
                 ),
@@ -158,18 +153,13 @@ class _FormState extends State<_Form> {
             NewRemittanceQuoteSummary(state: state, forCourierApp: true),
             if (state.couriers.isNotEmpty) ...[
               const SizedBox(height: 16),
-              DropdownButtonFormField<Courier?>(
-                initialValue: state.courier,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: CourierTexts.courier),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text(CourierTexts.noCourier)),
-                  for (final courier in state.couriers)
-                    DropdownMenuItem(
-                      value: courier,
-                      // The email tells apart couriers with the same name.
-                      child: Text([courier.name, ?courier.email].join(' · '), overflow: TextOverflow.ellipsis),
-                    ),
+              OttosDropdown<Courier?>(
+                label: CourierTexts.courier,
+                value: state.courier,
+                options: [
+                  (null, CourierTexts.noCourier),
+                  // The email tells apart couriers with the same name.
+                  for (final courier in state.couriers) (courier, [courier.name, ?courier.email].join(' · ')),
                 ],
                 onChanged: enabled ? cubit.courierSelected : null,
               ),

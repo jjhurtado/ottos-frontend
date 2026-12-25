@@ -56,6 +56,7 @@ class CashMovement extends Equatable {
     this.rate,
     this.actorName,
     this.remittanceCode,
+    this.beneficiaryName,
   });
 
   factory CashMovement.fromJson(Map<String, dynamic> json) => CashMovement(
@@ -75,6 +76,7 @@ class CashMovement extends Equatable {
     rate: parseDecimal(json['rate']),
     actorName: json['actorName'] as String?,
     remittanceCode: json['remittanceCode'] as String?,
+    beneficiaryName: json['beneficiaryName'] as String?,
   );
 
   final String id;
@@ -103,6 +105,9 @@ class CashMovement extends Equatable {
 
   /// The code of [remittanceId], when there is one.
   final String? remittanceCode;
+
+  /// Who that remittance is for; null from a server older than REQ-028.
+  final String? beneficiaryName;
 
   @override
   List<Object?> get props => [id];

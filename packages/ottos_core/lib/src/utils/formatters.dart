@@ -31,6 +31,13 @@ abstract final class Formatters {
   /// `14:05`, in business time as [date] says.
   static String time(DateTime? value) => value == null ? '' : DateFormat.Hm(_locale).format(_wall(value));
 
+  /// `1 oct – 5 nov`: a range of days, with their year only when it is not this one.
+  static String days(DateTime from, DateTime to) {
+    final year = BusinessTime.today().year;
+    final format = from.year == year && to.year == year ? DateFormat.MMMd(_locale) : DateFormat.yMMMd(_locale);
+    return {format.format(from), format.format(to)}.join(' – ');
+  }
+
   static DateTime _wall(DateTime value) => value.isUtc ? BusinessTime.of(value) : value;
 
   /// `yyyy-MM-dd`, as the API expects in query parameters.

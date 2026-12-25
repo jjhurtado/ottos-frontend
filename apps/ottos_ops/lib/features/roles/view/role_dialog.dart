@@ -109,6 +109,7 @@ class _RoleDialogState extends State<_RoleDialog> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
+            padding: labelRoom,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -287,7 +287,8 @@ class SyncCubit extends Cubit<SyncStatus> {
           signedAmount: remittance.isPickup ? amount : -amount,
           currency: currency,
           remittanceId: remittance.id,
-          note: remittanceLabel(remittance.beneficiaryName, remittance.code),
+          remittanceCode: remittance.code,
+          beneficiaryName: remittance.beneficiaryName,
           occurredAt: action.occurredAt,
         ),
       );

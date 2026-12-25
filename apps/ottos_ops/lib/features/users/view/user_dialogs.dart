@@ -118,6 +118,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
+            padding: labelRoom,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

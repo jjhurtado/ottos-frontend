@@ -191,15 +191,15 @@ class _CalculatorState extends State<_Calculator> {
                 ),
                 SizedBox(
                   width: 160,
-                  child: DropdownButtonFormField<RemittanceType>(
-                    initialValue: _type,
-                    decoration: const InputDecoration(labelText: OpsTexts.type),
-                    items: const [
-                      DropdownMenuItem(value: RemittanceType.delivery, child: Text(CoreTexts.delivery)),
-                      DropdownMenuItem(value: RemittanceType.pickup, child: Text(CoreTexts.pickup)),
+                  child: OttosDropdown<RemittanceType>(
+                    label: OpsTexts.type,
+                    value: _type,
+                    options: const [
+                      (RemittanceType.delivery, CoreTexts.delivery),
+                      (RemittanceType.pickup, CoreTexts.pickup),
                     ],
                     onChanged: (type) {
-                      _type = type!;
+                      _type = type;
                       _code = _corridor.code;
                       _calculate();
                     },
@@ -207,17 +207,12 @@ class _CalculatorState extends State<_Calculator> {
                 ),
                 SizedBox(
                   width: 200,
-                  child: DropdownButtonFormField<String>(
-                    // Rebuilt when the type changes the currencies on offer.
-                    key: ValueKey(_type),
-                    initialValue: _corridor.code,
-                    decoration: const InputDecoration(labelText: OpsTexts.targetCurrency),
-                    items: [
-                      for (final corridor in _corridors)
-                        DropdownMenuItem(value: corridor.code, child: Text(corridor.targetCurrency)),
-                    ],
+                  child: OttosDropdown<String>(
+                    label: OpsTexts.targetCurrency,
+                    value: _corridor.code,
+                    options: [for (final corridor in _corridors) (corridor.code, corridor.targetCurrency)],
                     onChanged: (code) {
-                      _code = code!;
+                      _code = code;
                       _calculate();
                     },
                   ),

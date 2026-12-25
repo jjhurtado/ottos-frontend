@@ -6,7 +6,6 @@ import 'package:ottos_core/ottos_core.dart';
 import '../../../app/destinations.dart';
 import '../../../app/ops_texts.dart';
 import '../../../widgets/page_header.dart';
-import '../cubit/movement_ledger_cubit.dart';
 import 'movement_ledger.dart';
 
 /// A courier's cash: balances, every movement by pages, and funding or returns.

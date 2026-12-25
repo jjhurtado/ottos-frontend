@@ -78,6 +78,7 @@ void main() {
     customers = _MockCustomers();
     rates = _MockRates();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
     when(() => remittances.assignedToMe()).thenAnswer((_) async => const []);
   });
 
@@ -492,7 +493,7 @@ void main() {
 
       await tester.tap(find.text(CourierTexts.assignToCourier));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(OttosDropdown<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Luis').last);
       await tester.pumpAndSettle();

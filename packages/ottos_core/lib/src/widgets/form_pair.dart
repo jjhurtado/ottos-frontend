@@ -29,3 +29,7 @@ class FormPair extends StatelessWidget {
     );
   }
 }
+
+/// Padding of a form's scroll view: it clips at its edge, and the floating
+/// label of the first field stands half out of the field (REQ-027 AC-3.1).
+const labelRoom = EdgeInsets.only(top: 10);

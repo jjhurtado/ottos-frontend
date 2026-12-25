@@ -13,7 +13,9 @@ import 'beneficiary_form_dialog.dart';
 import 'beneficiary_search_dialog.dart';
 import 'contact_picker_button.dart';
 import 'customer_form_dialog.dart';
+import 'customer_options.dart';
 import 'info_row.dart';
+import 'ottos_dropdown.dart';
 
 // The sender, beneficiary and quote of a new remittance, under a
 // [NewRemittanceCubit]. [forCourierApp] selects the courier app's layout AND its
@@ -77,30 +79,10 @@ class NewRemittanceCustomerField extends StatelessWidget {
           prefixIcon: const Icon(Icons.search),
         ),
       ),
-      // With the phone: two customers may share a name.
-      optionsViewBuilder: (context, onSelected, options) => Align(
-        alignment: Alignment.topLeft,
-        child: Material(
-          elevation: 4,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: 280,
-              maxWidth: forCourierApp ? MediaQuery.sizeOf(context).width - 32 : 672,
-            ),
-            child: ListView(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              children: [
-                for (final customer in options)
-                  ListTile(
-                    title: Text(customer.fullName),
-                    subtitle: Text(customer.contactLine),
-                    onTap: () => onSelected(customer),
-                  ),
-              ],
-            ),
-          ),
-        ),
+      optionsViewBuilder: (context, onSelected, options) => CustomerOptions(
+        options: options,
+        onSelected: onSelected,
+        maxWidth: forCourierApp ? MediaQuery.sizeOf(context).width - 32 : 672,
       ),
     );
     if (!context.canDo(Permissions.customersWrite)) return search;
@@ -197,18 +179,12 @@ class NewRemittanceBeneficiaryField extends StatelessWidget {
   }
 
   Widget _dropdown(NewRemittanceCubit cubit) {
-    return DropdownButtonFormField<Beneficiary>(
-      // Rebuilt when the list changes, so a new beneficiary shows as selected.
-      key: ValueKey('${state.customer!.id}-${state.beneficiaries.length}'),
-      initialValue: state.beneficiary,
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: CoreTexts.beneficiary),
-      items: [
+    return OttosDropdown<Beneficiary>(
+      label: CoreTexts.beneficiary,
+      value: state.beneficiary,
+      options: [
         for (final beneficiary in state.beneficiaries)
-          DropdownMenuItem(
-            value: beneficiary,
-            child: Text('${beneficiary.fullName} · ${beneficiary.address}', overflow: TextOverflow.ellipsis),
-          ),
+          (beneficiary, '${beneficiary.fullName} · ${beneficiary.address}'),
       ],
       onChanged: state.submitting ? null : cubit.beneficiarySelected,
     );
