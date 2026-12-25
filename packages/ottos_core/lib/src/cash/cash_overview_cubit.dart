@@ -43,11 +43,17 @@ class CashOverviewCubit extends Cubit<CashOverviewState> {
 
   final CashRepository _cash;
 
+  /// The latest request: an older answer is dropped (CR-4).
+  int _request = 0;
+
   /// Loads everything; after an operation it refreshes in place, keeping the page.
   Future<void> load() async {
+    if (isClosed) return;
+    final request = ++_request;
     if (state.status != CashOverviewStatus.success) emit(const CashOverviewState());
     try {
       final results = await Future.wait<Object>([_cash.businessBalances(), _cash.couriers()], eagerError: true);
+      if (isClosed || request != _request) return;
       emit(
         CashOverviewState(
           status: CashOverviewStatus.success,
@@ -57,6 +63,7 @@ class CashOverviewCubit extends Cubit<CashOverviewState> {
         ),
       );
     } on ApiException catch (error) {
+      if (isClosed || request != _request) return;
       emit(CashOverviewState(status: CashOverviewStatus.failure, error: error.message));
     }
   }

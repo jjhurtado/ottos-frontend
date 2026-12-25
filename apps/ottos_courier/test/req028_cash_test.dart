@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:ottos_core/ottos_core.dart';
 import 'package:ottos_courier/app/courier_texts.dart';
 import 'package:ottos_courier/app/router.dart';
+import 'package:ottos_courier/features/cash/cubit/cash_cubit.dart';
 import 'package:ottos_courier/features/cash/view/business_cash_page.dart';
 import 'package:ottos_courier/features/cash/view/cash_page.dart';
 import 'package:ottos_courier/features/cash/view/courier_cash_page.dart';
@@ -346,6 +349,37 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('CR-4: «Caja»', () {
+    late List<Completer<List<Balance>>> answers;
+    late CashCubit cubit;
+
+    setUp(() {
+      answers = [];
+      final cash = _MockCash();
+      when(cash.couriers).thenAnswer((_) async => const []);
+      when(cash.businessBalances).thenAnswer((_) => (answers..add(Completer())).last.future);
+      cubit = CashCubit(cash: cash, ownCash: false, couriersCash: true);
+    });
+
+    test('AC-1.2: an older answer does not overwrite a newer one', () async {
+      final loads = [cubit.load(), cubit.load()];
+      answers[1].complete(const [Balance(currency: 'USD', amount: 2)]);
+      await loads[1];
+      answers[0].complete(const [Balance(currency: 'USD', amount: 1)]);
+      await loads[0];
+      expect(cubit.state.business!.single.amount, 2);
+      await cubit.close();
+    });
+
+    test('AC-1.2: an answer or an error after leaving the page is dropped', () async {
+      final loads = [cubit.load(), cubit.load()];
+      await cubit.close();
+      answers[0].complete(const []);
+      answers[1].completeError(const ApiException(CoreTexts.networkError));
+      await Future.wait(loads);
+    });
   });
 
   group('US-2 names', () {

@@ -59,7 +59,12 @@ class CashCubit extends Cubit<CashState> {
   /// not sent yet applied, to sum what is pending (BR-7); null shows nothing.
   final Future<List<Remittance>> Function()? _assigned;
 
+  /// The latest request: an older answer is dropped (CR-4).
+  int _request = 0;
+
   Future<void> load() async {
+    if (isClosed) return;
+    final request = ++_request;
     try {
       final statement = !ownCash ? null : await (_ownStatement ?? _cash.myStatement)();
       final managed = couriersCash
@@ -71,6 +76,7 @@ class CashCubit extends Cubit<CashState> {
               ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())));
       final assigned = _assigned;
       final pending = assigned == null ? null : PendingTotals.sum(await assigned());
+      if (isClosed || request != _request) return;
       emit(
         CashState(
           status: CashStatus.success,
@@ -81,6 +87,7 @@ class CashCubit extends Cubit<CashState> {
         ),
       );
     } on ApiException catch (error) {
+      if (isClosed || request != _request) return;
       emit(
         CashState(
           status: CashStatus.failure,

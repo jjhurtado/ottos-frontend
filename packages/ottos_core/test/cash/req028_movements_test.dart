@@ -82,7 +82,6 @@ void main() {
         return page == 0 ? _page0 : _page1;
       });
       addTearDown(cubit.close);
-      await cubit.load();
       await cubit.loadMore();
       expect(cubit.state.status, MovementLedgerStatus.failure);
       expect(cubit.state.more, isTrue);
@@ -100,12 +99,42 @@ void main() {
         return filter == deposits ? _pageOf(['z']) : _page0;
       });
       addTearDown(cubit.close);
-      await cubit.load();
       final more = cubit.loadMore();
       await cubit.filter(deposits);
       late.complete(_page1);
       await more;
       expect(cubit.state.result!.items.map((m) => m.id), ['z']);
+    });
+  });
+
+  group('CR-4: the balances of the business cash', () {
+    late List<Completer<List<Balance>>> answers;
+    late CashOverviewCubit cubit;
+
+    setUp(() {
+      answers = [];
+      final cash = _MockCash();
+      when(cash.couriers).thenAnswer((_) async => const []);
+      when(cash.businessBalances).thenAnswer((_) => (answers..add(Completer())).last.future);
+      cubit = CashOverviewCubit(cash: cash);
+    });
+
+    test('AC-1.2: an older answer does not overwrite a newer one', () async {
+      final loads = [cubit.load(), cubit.load()];
+      answers[1].complete(const [Balance(currency: 'USD', amount: 2)]);
+      await loads[1];
+      answers[0].complete(const [Balance(currency: 'USD', amount: 1)]);
+      await loads[0];
+      expect(cubit.state.balances.single.amount, 2);
+      await cubit.close();
+    });
+
+    test('AC-1.2: an answer or an error after leaving the page is dropped', () async {
+      final loads = [cubit.load(), cubit.load()];
+      await cubit.close();
+      answers[0].complete(const []);
+      answers[1].completeError(const ApiException(CoreTexts.networkError));
+      await Future.wait(loads);
     });
   });
 
