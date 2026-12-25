@@ -17,6 +17,7 @@ Cambios notables del frontend de Ottos (panel de operaciones y app de repartidor
 
 ### Corregido
 
+- App y panel › Caja: al registrar un movimiento, el botón atrás ya no cierra el formulario mientras se envía y, si no llega la respuesta, avisa de que puede haberse registrado (REQ-028).
 - App y panel en el teléfono: el teclado se cierra al tocar fuera del campo o al desplazar la página, y ya no vuelve solo al cerrar un diálogo, un calendario o un menú (REQ-027).
 - App y panel: la etiqueta del primer campo de los formularios y de los filtros ya no sale cortada (REQ-027).
 
