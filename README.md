@@ -113,8 +113,9 @@ that is what shows the "new version" notice or blocks older builds.
 
 ### iOS (TestFlight)
 
-From a Mac, step by step: [docs/ios-en-mac.md](docs/ios-en-mac.md). Without a Mac: built on a GitHub Mac by the "iOS · TestFlight" workflow (`.github/workflows/ios-testflight.yml`), run by hand from
-the Actions tab. It needs an Apple Developer account, the app created in App Store Connect with the identifier above,
+From a Mac, step by step: [docs/ios-en-mac.md](docs/ios-en-mac.md). Without a Mac: built on a GitHub Mac by the "iOS · TestFlight" workflow (`.github/workflows/ios-testflight.yml`), run only when a
+commit of `main` gets the tag `ios-<build>` (`git tag ios-21 && git push origin ios-21`), or by hand from the Actions
+tab. It needs an Apple Developer account, the app created in App Store Connect with the identifier above,
 and four repository secrets listed at the top of the workflow.
 
 ### Panel (web)
