@@ -50,7 +50,7 @@ class _CourierCashPageState extends State<CourierCashPage> {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
-                  BalancesCard(cash: statement.cash, owesText: CourierTexts.courierOwesBusiness),
+                  BalancesCard(balances: statement.cash.balances, owesText: CourierTexts.courierOwesBusiness),
                   if (context.canDo(Permissions.cashWrite)) ...[
                     const SizedBox(height: 8),
                     _CashButtons(courier: statement.cash, onMoved: _reload),

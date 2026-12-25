@@ -242,8 +242,9 @@ void main() {
       await source.deliver(_named('a', 'Rosa Pérez'));
       await source.deliver(_named('b', null));
 
-      final notes = (await sync.cash())!.movements.map((m) => m.note).toList();
-      expect(notes, containsAll(['Rosa Pérez · OT-a', 'OT-b']));
+      // REQ-028 AC-2.3: the name goes in the title and the code below, once.
+      final movements = (await sync.cash())!.movements.map((m) => (m.beneficiaryName, m.remittanceCode, m.note));
+      expect(movements, containsAll([('Rosa Pérez', 'OT-a', null), (null, 'OT-b', null)]));
     });
   });
 }

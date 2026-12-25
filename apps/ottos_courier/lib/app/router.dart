@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ottos_core/ottos_core.dart';
 
 import '../features/assigned/view/assigned_page.dart';
+import '../features/cash/view/business_cash_page.dart';
 import '../features/cash/view/cash_page.dart';
 import '../features/cash/view/courier_cash_page.dart';
 import '../features/new_remittance/view/new_remittance_page.dart';
@@ -23,6 +24,9 @@ abstract final class Routes {
   static const newRemittance = '/remittances/new';
 
   static String remittance(String id) => '/remittances/$id';
+
+  /// The business cash box, for who manages the cash.
+  static const businessCash = '/cash/business';
 
   /// A courier's balances and movements, for who manages the couriers' cash.
   static String courierCash(String courierId) => '/cash/couriers/$courierId';
@@ -49,7 +53,7 @@ GoRouter buildRouter(AuthBloc authBloc) {
           !CourierShell.canSeeReports(user)) {
         return Routes.assigned;
       }
-      if (state.matchedLocation.startsWith('${Routes.cash}/couriers/') && !user.can(Permissions.cashRead)) {
+      if (state.matchedLocation.startsWith('${Routes.cash}/') && !user.can(Permissions.cashRead)) {
         return Routes.cash;
       }
       if (state.matchedLocation == Routes.newRemittance && !user.can(Permissions.remittancesCreate)) {
@@ -74,6 +78,7 @@ GoRouter buildRouter(AuthBloc authBloc) {
       ),
       // Before '/remittances/:id', which would take 'new' as an id.
       GoRoute(path: Routes.newRemittance, builder: (_, _) => const NewRemittancePage()),
+      GoRoute(path: Routes.businessCash, builder: (_, _) => const BusinessCashPage()),
       GoRoute(
         path: '/cash/couriers/:id',
         builder: (_, state) => CourierCashPage(courierId: state.pathParameters['id']!),

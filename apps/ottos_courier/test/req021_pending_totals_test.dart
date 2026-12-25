@@ -69,6 +69,7 @@ void main() {
   setUp(() {
     repository = _MockRemittances();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
     source = _MockSource();
     when(() => source.canSearch).thenReturn(true);
     when(() => source.canShowCompleted).thenReturn(true);

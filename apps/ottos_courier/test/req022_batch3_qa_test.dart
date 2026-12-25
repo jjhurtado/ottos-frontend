@@ -67,6 +67,7 @@ void main() {
     customers = _MockCustomers();
     rates = _MockRates();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
   });
 
   /// A phone-sized screen with a button that opens [page], as the app's routes do.

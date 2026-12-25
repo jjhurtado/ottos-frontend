@@ -78,6 +78,7 @@ void main() {
     customers = _MockCustomers();
     rates = _MockRates();
     cash = _MockCash();
+    when(() => cash.businessBalances()).thenAnswer((_) async => const []);
     when(() => remittances.assignedToMe()).thenAnswer((_) async => const []);
   });
 

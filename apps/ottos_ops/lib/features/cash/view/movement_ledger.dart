@@ -4,7 +4,6 @@ import 'package:ottos_core/ottos_core.dart';
 
 import '../../../app/ops_texts.dart';
 import '../../../widgets/pagination_bar.dart';
-import '../cubit/movement_ledger_cubit.dart';
 import 'movement_tile.dart';
 
 /// The movements of a cash ledger with its filters (dates, type) and the

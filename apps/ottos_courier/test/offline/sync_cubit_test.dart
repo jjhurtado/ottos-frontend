@@ -230,7 +230,7 @@ void main() {
       final afterDelivery = await sync.cash();
       expect(usd(afterDelivery), 400, reason: 'the courier paid out 100 USD');
       expect(SyncCubit.isUnsent(afterDelivery!.movements.first), isTrue);
-      expect(afterDelivery.movements.first.note, 'OT-a');
+      expect(afterDelivery.movements.first.remittanceCode, 'OT-a');
 
       await source.deliver(Remittance.fromJson(_json('b', type: 'PICKUP')));
       expect(usd(await sync.cash()), 500, reason: 'and collected 100 USD on the pickup');

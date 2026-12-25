@@ -1,6 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ottos_core/ottos_core.dart';
+
+import '../api/api_exception.dart';
+import '../models/cash.dart';
+import 'cash_repository.dart';
+
+/// Currencies the business works with, USD first: the ones in the box,
+/// or USD and CUP while it is empty.
+List<String> businessCashCurrencies(List<Balance> balances) {
+  final codes = {for (final balance in balances) balance.currency};
+  if (codes.isEmpty) codes.addAll(const ['USD', 'CUP']);
+  return codes.toList()..sort((a, b) => a == 'USD' ? -1 : (b == 'USD' ? 1 : a.compareTo(b)));
+}
 
 enum CashOverviewStatus { loading, success, failure }
 
@@ -20,13 +31,7 @@ final class CashOverviewState extends Equatable {
 
   final String? error;
 
-  /// Currencies the business works with, USD first: the ones in the box,
-  /// or USD and CUP while it is empty.
-  List<String> get currencies {
-    final codes = {for (final balance in balances) balance.currency};
-    if (codes.isEmpty) codes.addAll(const ['USD', 'CUP']);
-    return codes.toList()..sort((a, b) => a == 'USD' ? -1 : (b == 'USD' ? 1 : a.compareTo(b)));
-  }
+  List<String> get currencies => businessCashCurrencies(balances);
 
   @override
   List<Object?> get props => [status, balances, couriers, error];

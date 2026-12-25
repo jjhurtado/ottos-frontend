@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../api/api_exception.dart';
+import '../cash/cash_overview_cubit.dart';
+import '../cash/cash_repository.dart';
 import '../l10n/core_texts.dart';
 import '../models/cash.dart';
 import '../models/exchange.dart';
@@ -40,6 +43,27 @@ Future<void> runCashOperation(
     SnackBar(content: Text(CoreTexts.movementRegistered(Formatters.money(movement.amount, movement.currency)))),
   );
   await onDone();
+}
+
+/// «Depositar» or «Retirar» of the business box, whose [balances] say the currencies (`cash:adjust`).
+Future<void> runBusinessCashOperation(
+  BuildContext context, {
+  required bool deposit,
+  required List<Balance> balances,
+  required FutureOr<void> Function() onDone,
+}) {
+  final cash = context.read<CashRepository>();
+  final title = deposit ? CoreTexts.deposit : CoreTexts.withdraw;
+  return runCashOperation(
+    context,
+    title: title,
+    confirmLabel: title,
+    currencies: businessCashCurrencies(balances),
+    submit: deposit ? cash.deposit : cash.withdraw,
+    noteRequired: true,
+    help: deposit ? CoreTexts.depositHelp : CoreTexts.withdrawHelp,
+    onDone: onDone,
+  );
 }
 
 /// Asks for amount, currency and note, then runs [submit]; returns the movement
